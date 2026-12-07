@@ -11,7 +11,7 @@ apispec==6.10.1
 apispec-webframeworks==1.2.0
 
 # --- API (FastAPI) ---
-fastapi==0.165.0
+fastapi==0.165.1
 uvicorn==0.55.0
 slowapi==0.1.10
 
