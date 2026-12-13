@@ -16,6 +16,8 @@ class TestRoutes:
         assert b"Alexey Lyapin" in response.data
         assert b"GNU AGPL v3.0" in response.data
         assert b"TRADEMARKS.md" in response.data
+        assert b"mailto:alexey.lyapin.inbox@gmail.com" in response.data
+        assert b"Contact maintainer" in response.data
 
     @patch("weatherender.WEB.app.SessionLocal")
     @patch("weatherender.WEB.app.Config")

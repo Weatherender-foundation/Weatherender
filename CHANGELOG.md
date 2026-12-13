@@ -2,6 +2,12 @@
 
 All notable changes to **Weatherender** (formerly *Weather*), organized by date and grouped by theme. Reconstructed directly from `git log`.
 
+## 2026-12-13 — Web UI contact button
+
+- Add a "Contact maintainer" button to the web UI footer that opens a pre-filled `mailto:` link to the lead maintainer.
+- Style the button with the existing gradient button treatment and make it full-width on narrow screens.
+- Cover the new footer link in the index route tests.
+
 ## 2026-11-26 — Documentation and lint tooling
 
 - Add the GitHub Wiki to the README documentation index.
