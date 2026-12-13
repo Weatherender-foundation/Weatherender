@@ -75,6 +75,7 @@ body .card::before {
 .stat-pill,
 .unit-toggle,
 button,
+.contact-button,
 .search-form input {
     will-change: transform, box-shadow;
 }
@@ -253,6 +254,31 @@ body[data-condition*="lightning"]::after { background: rgba(140, 168, 255, 0.2);
 .site-footer a {
     color: inherit;
     text-underline-offset: 2px;
+}
+
+.contact-button {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 14px;
+    padding: 12px 22px;
+    border-radius: 999px;
+    background: linear-gradient(135deg, #60b7ff, #3984ff);
+    color: #fff;
+    font-size: 14px;
+    font-weight: 700;
+    text-decoration: none;
+    box-shadow: 0 16px 28px rgba(42, 97, 196, 0.28);
+    transition: transform 0.18s ease, box-shadow 0.2s ease, filter 0.2s ease;
+}
+
+.contact-button:hover {
+    filter: brightness(1.04);
+    transform: translateY(-1px);
+}
+
+.contact-button:active {
+    transform: scale(0.98);
 }
 
 .block {
@@ -847,7 +873,8 @@ td:nth-child(n+2), th:nth-child(n+2) { text-align: center; }
     }
 
     .unit-toggle,
-    button {
+    button,
+    .contact-button {
         width: 100%;
     }
 

@@ -1,6 +1,7 @@
 import logging
 from collections.abc import AsyncGenerator
 from contextlib import asynccontextmanager
+from pathlib import Path
 from typing import Annotated
 
 import httpx
@@ -25,6 +26,10 @@ from weatherender.WEB.app import app as flask_app
 limiter = Limiter(key_func=get_remote_address)
 setup_logging()
 logger = logging.getLogger(__name__)
+
+FAVICON_PATH = (
+    Path(__file__).resolve().parent.parent / "WEB" / "static" / "images" / "favicon.png"
+)
 
 
 @asynccontextmanager
@@ -166,8 +171,8 @@ async def health_check() -> dict[str, str]:
 
 @app.get("/favicon.ico", include_in_schema=False)
 async def favicon() -> FileResponse:
-    """Created to fix the 404 icon error."""
-    return FileResponse("favicon.png")
+    """Serve the shared web favicon for automatic browser icon lookups."""
+    return FileResponse(FAVICON_PATH)
 
 
 app.mount("/", WSGIMiddleware(flask_app))
