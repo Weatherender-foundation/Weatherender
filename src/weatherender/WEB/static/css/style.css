@@ -260,7 +260,7 @@ body[data-condition*="lightning"]::after { background: rgba(140, 168, 255, 0.2);
     display: inline-flex;
     align-items: center;
     gap: 8px;
-    margin-top: 14px;
+    margin-bottom: 14px;
     padding: 12px 22px;
     border-radius: 999px;
     background: linear-gradient(135deg, #60b7ff, #3984ff);

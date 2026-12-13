@@ -5,6 +5,7 @@ All notable changes to **Weatherender** (formerly *Weather*), organized by date 
 ## 2026-12-13 — Web UI contact button
 
 - Add a "Contact maintainer" button to the web UI footer that opens a pre-filled `mailto:` link to the lead maintainer.
+- Place the button above the license and trademark notice in the footer.
 - Style the button with the existing gradient button treatment and make it full-width on narrow screens.
 - Cover the new footer link in the index route tests.
 
