@@ -160,3 +160,55 @@ from weatherender.snow import get_snow_state
 def test_get_snow_state(params, expected_status):
     result = get_snow_state(**params)
     assert result["status"] == expected_status
+
+
+@pytest.mark.parametrize(
+    "params,expected_status",
+    [
+        (
+            {
+                "max_temp_c": 4.0,
+                "min_temp_c": -2.0,
+                "snow_depth_cm": 10.0,
+                "snow_24h_cm": 2.0,
+                "condition_text": "Light snow",
+            },
+            "Ice crust with light powder",
+        ),
+        (
+            {"condition_text": "Light snow"},
+            "No snow with light powder",
+        ),
+        (
+            {
+                "temp_c": -2.0,
+                "snow_depth_cm": 15.0,
+                "snow_24h_cm": 8.0,
+                "condition_text": "Moderate snow",
+            },
+            "Fresh, firm snow with powder",
+        ),
+        (
+            {
+                "max_temp_c": 4.0,
+                "min_temp_c": -2.0,
+                "snow_depth_cm": 10.0,
+                "snow_24h_cm": 2.0,
+                "condition_text": "Heavy snow",
+            },
+            "Powder",
+        ),
+        (
+            {
+                "temp_c": 1.5,
+                "cloud_cover": 80,
+                "snow_depth_cm": 10.0,
+                "condition_text": "Cloudy",
+            },
+            "Wet snow",
+        ),
+    ],
+)
+def test_get_snow_state_includes_current_snowfall_intensity(params, expected_status):
+    result = get_snow_state(**params)
+    assert result["status"] == expected_status

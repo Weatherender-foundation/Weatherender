@@ -2,6 +2,10 @@
 
 All notable changes to **Weatherender** (formerly *Weather*), organized by date and grouped by theme. Reconstructed directly from `git log`.
 
+## 2026-12-14 — Snowfall intensity labels
+
+- Add current snowfall intensity to snow condition statuses: light snow adds "with light powder", moderate snow adds "with powder", and heavy snow reports "Powder".
+
 ## 2026-12-13 — Web UI contact button
 
 - Add a "Contact maintainer" button to the web UI footer that opens a pre-filled `mailto:` link to the lead maintainer.

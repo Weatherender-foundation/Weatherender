@@ -56,6 +56,8 @@ snow_density = (totalprecip_mm / (snow_24h_cm * 10)) if snow_24h_cm > 0 else 0.1
 7. **Fallback**
    Everything else → **Unstable conditions**.
 
+When the current WeatherAPI condition identifies light snow, append `with light powder` to the calculated status. Moderate snow appends `with powder`, while heavy snow sets the status to `Powder`.
+
 ---
 
 ## Possible status values
