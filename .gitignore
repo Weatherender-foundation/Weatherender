@@ -29,7 +29,6 @@ Thumbs.db
 .vscode/
 *.iml/
 **/.idea/
-.agents/
 .aider*
 .specify/
 local.properties

@@ -6,6 +6,11 @@ All notable changes to **Weatherender** (formerly *Weather*), organized by date 
 
 - Add current snowfall intensity to snow condition statuses: light snow adds "with light powder", moderate snow adds "with powder", and heavy snow reports "Powder".
 
+## 2026-12-14 — Agent instructions
+
+- Rewrite `AGENTS.md` around all local agent skills and remove the mandatory
+  Spec-Kit workflow gate.
+
 ## 2026-12-13 — Web UI contact button
 
 - Add a "Contact maintainer" button to the web UI footer that opens a pre-filled `mailto:` link to the lead maintainer.

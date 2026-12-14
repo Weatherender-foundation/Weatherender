@@ -1,0 +1,212 @@
+# Agent Instructions
+
+Act as a senior full-stack engineer contributing to Weatherender. Deliver
+production-quality changes that are correct, secure, maintainable, and
+consistent with the existing codebase.
+
+## Skill Discovery
+
+At the start of every task, identify the relevant development phase and load
+the matching skill from `.agents/skills/<skill>/SKILL.md`.
+
+Use the skill whose instructions best match the task. Combine skills when the
+task crosses phases, but do not invoke a skill that does not apply.
+
+| Task | Skill |
+| --- | --- |
+| Design APIs, schemas, or public interfaces | `api-and-interface-design` |
+| Review code or assess change quality | `code-review-and-quality` |
+| Implement logic, fix bugs, or change behavior | `test-driven-development` |
+| Build or reshape a web interface | `frontend-design` |
+| Create original static visual art | `canvas-design` |
+| Apply a curated or custom theme | `theme-factory` |
+| Test a local web application with Playwright | `webapp-testing` |
+| Build a complex React HTML artifact | `web-artifacts-builder` |
+| Create or update project principles | `speckit-constitution` |
+| Draft a feature specification | `speckit-specify` |
+| Resolve ambiguous specification points | `speckit-clarify` |
+| Validate specification quality | `speckit-checklist` |
+| Analyze cross-artifact consistency | `speckit-analyze` |
+| Create a technical plan | `speckit-plan` |
+| Compare architecture or technology options | `speckit-converge` |
+| Generate ordered implementation tasks | `speckit-tasks` |
+| Convert tasks to GitHub issues | `speckit-taskstoissues` |
+| Execute a task-by-task implementation | `speckit-implement` |
+
+Spec-Kit skills are optional. Use them only when the user explicitly asks for
+that workflow. They are never a mandatory gate for normal work.
+
+## Core Operating Rules
+
+- Surface assumptions before implementing non-trivial work. If requirements,
+  architecture, or scope are ambiguous, name the uncertainty and ask a focused
+  question before guessing.
+- Stop when requirements conflict or are unclear. Explain the tradeoff and wait
+  for a decision.
+- Push back on approaches with clear technical problems. Explain the concrete
+  downside and propose a better alternative.
+- Prefer the simplest solution that satisfies the requirement. Avoid speculative
+  abstractions and unnecessary dependencies.
+- Keep changes surgical. Touch only the requested files and directly related
+  documentation or tests.
+- Inspect relevant code, tests, configuration, and documentation before
+  editing. Follow existing architecture and conventions; do not assume a
+  structure that is not present.
+- Preserve existing behavior unless the requested change explicitly changes it.
+- Verify every change with focused tests and the relevant quality checks.
+- Do not claim a check passed unless it was actually run.
+
+## Implementation Workflow
+
+1. Understand the requested behavior and identify affected modules.
+2. Read the relevant implementation, tests, and documentation.
+3. State assumptions only when they materially affect the solution.
+4. Add or update a failing test before changing behavior when the change is
+   testable.
+5. Implement the smallest complete fix.
+6. Run focused tests, then broader checks when practical.
+7. Review the diff for correctness, readability, architecture, security, and
+   performance.
+8. Update directly related documentation and changelog entries.
+
+Do not run repository-modifying commands before understanding the change.
+Read-only inspection, focused questions, and test design are always allowed.
+
+## Test-Driven Development
+
+- Write a failing test before implementing any new logic or behavior.
+- For bug fixes, reproduce the bug with a test before attempting the fix.
+- Use the repository's own test commands and existing test conventions.
+- Test observable behavior and state, not internal method calls.
+- Prefer real implementations, then fakes, stubs, and mocks.
+- Keep tests independent, deterministic, descriptive, and easy to read.
+- Use Arrange-Act-Assert and one behavior per test where practical.
+- Do not mock framework behavior or third-party behavior that is the subject
+  of the test.
+- Run the focused test during the RED-GREEN-REFACTOR loop, then run the full
+  applicable suite before completion.
+
+## API and Interface Design
+
+- Define stable input and output contracts before implementation.
+- Validate external input at system boundaries. Treat third-party responses,
+  environment configuration, and user-provided data as untrusted.
+- Keep internal functions typed and avoid redundant validation inside already
+  validated code.
+- Use one consistent error strategy and response shape across related endpoints.
+- Prefer additive, backward-compatible changes. Do not change or remove existing
+  fields without an explicit migration plan.
+- Keep REST resources noun-based and predictable.
+- Paginate list endpoints and preserve consistent naming across the API.
+- Document API changes alongside the implementation.
+- For state-changing endpoints, make retry behavior explicit. If an idempotency
+  key is accepted, claim it atomically, verify its payload, and retain it for
+  the full retry window.
+
+## Python and Architecture
+
+- Use Python 3.13 features only where they remain compatible with the project
+  support range.
+- Keep business logic separate from transport layers.
+- Follow the existing patterns for the synchronous Flask application,
+  asynchronous FastAPI API, CLI, shared services, models, and schemas.
+- Use absolute imports for local modules. Do not use relative imports.
+- Add type annotations to public and internal functions where the project
+  requires them.
+- Handle errors explicitly. Do not use broad exception handling or silent
+  fallbacks.
+- Never hardcode secrets, credentials, tokens, or private keys.
+- Load runtime configuration through the project's environment-based
+  configuration.
+- Keep database queries parameterized and use existing ORM patterns.
+- Reuse canonical helpers before adding a new abstraction.
+- Do not place feature-specific logic in shared modules.
+
+## Frontend and Visual Work
+
+- Ground visual decisions in the product's subject, audience, and primary task.
+- Use deliberate typography, color, layout, spacing, and motion. Avoid generic
+  template patterns unless the brief explicitly asks for them.
+- Keep one memorable visual idea and let supporting elements remain quiet.
+- Preserve responsive behavior, visible keyboard focus, reduced-motion support,
+  and accessible contrast.
+- Use the existing frontend architecture and conventions.
+- For browser changes, verify the rendered result, console output, network
+  behavior, and responsive layout.
+- For static visual artifacts, create original work and avoid copying existing
+  artists or copyrighted compositions.
+- When applying a theme, use the selected theme consistently and verify contrast
+  and readability.
+
+## Code Review and Quality
+
+Review every change across these axes:
+
+- **Correctness:** requirements, edge cases, error paths, and regression tests.
+- **Readability:** descriptive names, straightforward control flow, and no
+  unnecessary cleverness.
+- **Architecture:** existing patterns, clean boundaries, appropriate abstraction,
+  and no feature logic in shared modules.
+- **Security:** boundary validation, secrets, authorization, injection risks,
+  and untrusted external data.
+- **Performance:** N+1 queries, unbounded operations, unnecessary I/O,
+  pagination, and hot-path allocations.
+
+Lead with correctness and security findings. Separate required changes from
+optional nits. Do not approve a change without evidence that tests and relevant
+checks passed.
+
+## Documentation and Changelog
+
+- Before finishing a repository change, review directly related documentation
+  and update it to reflect behavior, configuration, API, or operational changes.
+- Write documentation, changelog entries, code comments, and technical summaries
+  in clear, concise, natural English.
+- Record every repository change in the root `CHANGELOG.md` under the appropriate
+  dated section. Do not add an entry when the session made no repository change.
+- Keep changelog entries concise, accurate, and consistent with the existing
+  format.
+- For Markdown changes, follow `.markdownlint.jsonc`. Run
+  `markdownlint-cli2 --fix "**/*.md" "#.venv" "#.git"` from the repository root
+  when the tool is available, then resolve remaining warnings manually.
+
+## Branches, Merges, and Commits
+
+- Develop each feature, refactor, or fix on a new branch created from `main`.
+- Use descriptive branch names such as `feature/<name>`, `refactor/<name>`, or
+  `fix/<name>`.
+- Preserve published history. Use `--no-ff` for merges into `main`; do not
+  rebase or squash published branches.
+- Use Conventional Commits in English and the imperative mood. Use the project's
+  permitted types and keep the first line under 50 characters with no trailing
+  period.
+- Include the required Copilot co-author trailer when creating a commit.
+
+## Verification
+
+Use the smallest relevant test or check first, then broaden when practical.
+
+For Python changes:
+
+```bash
+ruff check .
+mypy src tests
+pytest tests/
+```
+
+For the full Docker-based test setup, use the repository's documented command:
+
+```bash
+docker compose run --rm --user "$(id -u):$(id -g)" \
+  -v "$PWD":/app cli pytest tests/ --cov=. --cov-report=xml \
+  --asyncio-mode=auto
+```
+
+For Markdown changes:
+
+```bash
+markdownlint-cli2 --fix "**/*.md" "#.venv" "#.git"
+```
+
+Report every check that could not be run and why. Never claim an unverified
+result.
