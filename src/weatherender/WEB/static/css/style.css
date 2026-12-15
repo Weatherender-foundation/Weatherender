@@ -145,6 +145,7 @@ button {
 .dashboard {
     display: grid;
     grid-template-columns: repeat(12, minmax(0, 1fr));
+    align-items: start;
     gap: 18px;
     padding-top: 22px;
 }
@@ -163,7 +164,6 @@ button {
     display: flex;
     flex-direction: column;
     justify-content: space-between;
-    min-height: 430px;
     padding: 30px;
     border-radius: var(--radius-large);
 }
@@ -258,7 +258,6 @@ button {
     position: relative;
     grid-column: span 8;
     overflow: hidden;
-    min-height: 430px;
     padding: 30px;
     border-radius: var(--radius-large);
 }
@@ -305,11 +304,19 @@ button {
     color: var(--muted);
 }
 
+.current-panel__body {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr);
+    align-items: start;
+    gap: 24px;
+    margin: 22px 0 24px;
+}
+
 .temperature-display {
     display: flex;
     align-items: flex-end;
     gap: 16px;
-    margin: 26px 0 30px;
+    margin: 0;
 }
 
 .temp-value {
@@ -317,7 +324,7 @@ button {
 }
 
 .temperature-display .temp-value {
-    font-size: clamp(4.6rem, 10vw, 8.2rem);
+    font-size: clamp(3.4rem, 6.4vw, 5.6rem);
     font-weight: 800;
     line-height: 0.82;
     letter-spacing: -0.085em;
@@ -345,8 +352,15 @@ button {
 }
 
 .current-stats div {
-    padding: 14px 16px;
+    padding: 12px 14px;
     background: rgba(16, 24, 36, 0.88);
+}
+
+.stat-note {
+    margin-left: 6px;
+    color: var(--muted);
+    font-size: 0.72rem;
+    font-weight: 400;
 }
 
 .current-stats dt,
@@ -386,6 +400,7 @@ button {
     grid-column: 1 / -1;
     display: grid;
     grid-template-columns: repeat(12, minmax(0, 1fr));
+    align-items: stretch;
     gap: 18px;
 }
 
@@ -428,8 +443,6 @@ button {
 }
 
 .table-container {
-    max-height: 450px;
-    overflow: auto;
     border: 1px solid var(--line);
     border-radius: var(--radius-medium);
 }
@@ -443,7 +456,7 @@ table {
 
 th,
 td {
-    padding: 13px 14px;
+    padding: 6px 12px;
     border-bottom: 1px solid rgba(168, 218, 220, 0.12);
     text-align: right;
 }
@@ -471,8 +484,14 @@ tbody tr:hover {
     background: rgba(168, 218, 220, 0.08);
 }
 
+.daily-panel {
+    display: flex;
+    flex-direction: column;
+}
+
 .daily-list {
     display: grid;
+    flex: 1;
     gap: 10px;
 }
 
@@ -653,6 +672,11 @@ tbody tr:hover {
         padding: 0;
     }
 
+    .current-panel__body {
+        grid-template-columns: 1fr;
+        align-items: start;
+    }
+
     .current-stats {
         grid-template-columns: 1fr;
     }
@@ -671,6 +695,10 @@ tbody tr:hover {
     .panel-heading {
         align-items: flex-start;
         flex-direction: column;
+    }
+
+    .table-container {
+        overflow-x: auto;
     }
 
     th,
