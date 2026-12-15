@@ -161,6 +161,32 @@ Lead with correctness and security findings. Separate required changes from
 optional nits. Do not approve a change without evidence that tests and relevant
 checks passed.
 
+## Writing Style (Human, Concrete, Non-LLM)
+
+Apply this to UI copy, README, docs, changelog, comments, and commit messages.
+
+- Write like a developer explaining a decision to a teammate: concrete, specific, plain.
+- Prefer facts and numbers over adjectives. "176 tests, 97% coverage" instead of "high-quality".
+- No "rule of three" adjectives (e.g. "clean, clear, and scalable"). Use one strong claim or a short list only when items are real and distinct.
+- Ban generic marketing words: leverage, seamless, robust, cutting-edge, empower, elevate, unlock, world-class, end-to-end, production-grade, high-performance, experience, journey, powered by.
+- Headings state a topic, not a slogan. Use a concrete noun or verb phrase.
+- Prefer active voice and imperative mood in docs and commit messages.
+- Keep sentences short. If a sentence can be split, split it.
+- Do not invent roles, teams, or capabilities that are not in the repository. If something is planned, say "planned" or "in progress".
+- When describing algorithms or systems, name input, output, and constraint (e.g. "SSCI takes hourly temperature, wind, and precipitation and returns a snow condition label").
+- If a detail changes over time (age, test counts, benchmarks), state it once in README/metadata and do not repeat it across sections.
+
+### Bad vs Good examples
+
+Bad: "A high-performance, production-grade weather platform built for reliability and scale."
+Good: "Weather platform for skiers. Flask UI, CLI, and async FastAPI v2. Redis cache with fallback, PostgreSQL, 176 tests, k6 load tests."
+
+Bad: "Tools selected for control, clarity, and throughput."
+Good: "Stack I actually ship with."
+
+Bad: "Systems that can be operated, tested, and extended."
+Good: "Projects running in production."
+
 ## Documentation and Changelog
 
 - Before finishing a repository change, review directly related documentation
