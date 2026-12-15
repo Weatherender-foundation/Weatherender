@@ -22,6 +22,17 @@ class TestRoutes:
         )[0]
         assert 'class="weatherender-avatar"' not in actions
 
+    def test_dashboard_weather_panels_stretch_to_shared_height(self):
+        stylesheet_path = (
+            Path(__file__).parents[1] / "src/weatherender/WEB/static/css/style.css"
+        )
+        stylesheet = stylesheet_path.read_text(encoding="utf-8")
+        dashboard_styles = stylesheet.split(".dashboard {", 1)[1].split("}", 1)[0]
+        search_panel_styles = stylesheet.split(".search-panel {", 1)[1].split("}", 1)[0]
+
+        assert "align-items: stretch;" in dashboard_styles
+        assert "justify-content: space-between;" in search_panel_styles
+
     @patch("weatherender.WEB.app.SessionLocal")
     @patch("weatherender.WEB.app.Config")
     def test_index_get_no_api_key_shows_key_prompt(
