@@ -17,7 +17,8 @@ All notable changes to **Weatherender** (formerly *Weather*), organized by date 
 - Remove the hourly table's inner scroll area on desktop and align the
   forecast panels to a shared height.
 - Add favorite-city quick searches and responsive temperature, pressure, and
-  precipitation trend charts to the dashboard.
+  precipitation trend charts to the dashboard. Favorite selections submit
+  directly, and an hourly humidity chart completes the trends panel.
 
 ## 2026-12-14 — Snowfall intensity labels
 

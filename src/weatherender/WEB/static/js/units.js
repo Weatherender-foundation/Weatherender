@@ -24,7 +24,7 @@ document.addEventListener('DOMContentLoaded', function () {
     }
 
     function formatChartValue(value, kind) {
-        const precision = kind === 'pressure' ? 0 : 1;
+        const precision = kind === 'pressure' || kind === 'humidity' ? 0 : 1;
         return String(Math.round(value * (10 ** precision)) / (10 ** precision));
     }
 
@@ -41,16 +41,18 @@ document.addEventListener('DOMContentLoaded', function () {
         const labels = (svg.dataset.labels || '').split(',');
         svg.replaceChildren();
 
-        const unit = kind === 'temperature'
-            ? (isMetric ? 'degrees Celsius' : 'degrees Fahrenheit')
-            : kind === 'pressure'
-                ? (isMetric ? 'hectopascals' : 'millimeters of mercury')
-                : 'millimeters per day';
-        const caption = kind === 'temperature'
-            ? `Hourly temperature forecast in ${unit}`
-            : kind === 'pressure'
-                ? `Hourly pressure forecast in ${unit}`
-                : `Three-day precipitation forecast in ${unit}`;
+        let unit = 'millimeters per day';
+        let caption = `Three-day precipitation forecast in ${unit}`;
+        if (kind === 'temperature') {
+            unit = isMetric ? 'degrees Celsius' : 'degrees Fahrenheit';
+            caption = `Hourly temperature forecast in ${unit}`;
+        } else if (kind === 'pressure') {
+            unit = isMetric ? 'hectopascals' : 'millimeters of mercury';
+            caption = `Hourly pressure forecast in ${unit}`;
+        } else if (kind === 'humidity') {
+            unit = 'percent';
+            caption = `Hourly humidity forecast in ${unit}`;
+        }
         svg.setAttribute('aria-label', caption);
         svg.appendChild(createSvgElement('title', {}, caption));
 
@@ -76,12 +78,25 @@ document.addEventListener('DOMContentLoaded', function () {
         let max = Math.max(...values);
         if (min === max) {
             const padding = Math.max(Math.abs(min) * 0.05, 1);
-            min = kind === 'precipitation' ? 0 : min - padding;
-            max += padding;
+            if (kind === 'precipitation') {
+                min = 0;
+                max += padding;
+            } else {
+                min = kind === 'humidity'
+                    ? Math.max(0, min - padding)
+                    : min - padding;
+                max = kind === 'humidity'
+                    ? Math.min(100, max + padding)
+                    : max + padding;
+            }
         } else if (kind !== 'precipitation') {
             const padding = (max - min) * 0.08;
-            min -= padding;
-            max += padding;
+            min = kind === 'humidity'
+                ? Math.max(0, min - padding)
+                : min - padding;
+            max = kind === 'humidity'
+                ? Math.min(100, max + padding)
+                : max + padding;
         }
 
         function xPosition(index) {

@@ -344,6 +344,26 @@
 
                     <figure class="trend-card">
                         <figcaption class="trend-card__heading">
+                            <h3>Humidity</h3>
+                            <span class="trend-unit">%</span>
+                        </figcaption>
+                        <svg
+                            class="trend-chart"
+                            data-trend="humidity"
+                            data-values="{% for hour in hourly %}{{ hour.humidity }}{% if not loop.last %},{% endif %}{% endfor %}"
+                            data-labels="{% for hour in hourly %}{{ hour.time }}{% if not loop.last %},{% endif %}{% endfor %}"
+                            role="img"
+                            aria-label="Hourly humidity forecast in percent"
+                            viewBox="0 0 360 180"
+                            focusable="false"></svg>
+                        <div class="trend-legend">
+                            <span class="trend-legend__mark trend-legend__mark--line" aria-hidden="true"></span>
+                            <span>Hourly humidity</span>
+                        </div>
+                    </figure>
+
+                    <figure class="trend-card">
+                        <figcaption class="trend-card__heading">
                             <h3>Precipitation</h3>
                             <span class="trend-unit">mm/day</span>
                         </figcaption>

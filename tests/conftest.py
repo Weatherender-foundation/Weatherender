@@ -77,6 +77,7 @@ def fake_weather_response() -> dict:
                             "temp_c": 20,
                             "chance_of_rain": 0,
                             "chance_of_snow": 0,
+                            "humidity": 44,
                             "uv": 5,
                             "pressure_mb": 1013,
                         }
@@ -97,6 +98,7 @@ def fake_weather_response() -> dict:
                             "temp_c": 22,
                             "chance_of_rain": 0,
                             "chance_of_snow": 0,
+                            "humidity": 68,
                             "uv": 5,
                             "pressure_mb": 1013,
                         }

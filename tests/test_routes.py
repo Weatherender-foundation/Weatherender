@@ -81,10 +81,11 @@ class TestRoutes:
         for city in (b"Amsterdam", b"New York", b"Tokyo", b"Moscow", b"Berlin"):
             assert city in response.data
         assert b'<h2 id="trends-heading">Trends</h2>' in response.data
-        for trend in (b"temperature", b"pressure", b"precipitation"):
+        for trend in (b"temperature", b"pressure", b"precipitation", b"humidity"):
             assert b'data-trend="' + trend + b'"' in response.data
         assert b'data-values="760,760"' in response.data
         assert b'data-values="0,0"' in response.data
+        assert b'data-values="44,68"' in response.data
 
     @patch("weatherender.WEB.app.SessionLocal")
     @patch("weatherender.WEB.app.Config")
@@ -222,6 +223,7 @@ class TestRoutes:
         response = client.post("/", data={"city": "Berlin"})
         assert response.status_code == 200
         assert b"Berlin" in response.data
+        mock_get_weather.assert_called_with("Berlin", api_key="fake-key")
         mock_get_city.assert_not_called()
 
     @patch("weatherender.WEB.app.SessionLocal")
