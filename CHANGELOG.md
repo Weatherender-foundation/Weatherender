@@ -21,6 +21,8 @@ All notable changes to **Weatherender** (formerly *Weather*), organized by date 
   directly, and an hourly humidity chart completes the trends panel.
 - Move favorite-city quick searches into the current-conditions card beneath
   the snow condition row.
+- Stretch the field-station card to match the current-conditions card height
+  and distribute its content vertically.
 
 ## 2026-12-14 — Snowfall intensity labels
 
