@@ -20,7 +20,7 @@
         <a class="brand" href="/" aria-label="Weatherender home">
             <img
                 class="weatherender-avatar"
-                src="https://avatars.githubusercontent.com/u/323290598?s=60&v=4"
+                src="{{ url_for('static', filename='images/weatherender-avatar.png') }}"
                 alt="Weatherender"
                 width="44"
                 height="44">
@@ -88,25 +88,90 @@
                     <p>{{ weather.location.region }}, {{ weather.location.country }}</p>
                 </div>
 
-                <div class="temperature-display">
-                    <span class="temp-value" data-c="{{ weather.current.temp_c }}">{{ weather.current.temp_c }}°C</span>
-                    <span class="temperature-display__unit">air temperature</span>
-                </div>
+                <div class="current-panel__body">
+                    <div class="temperature-display">
+                        <span class="temp-value" data-c="{{ weather.current.temp_c }}">{{ weather.current.temp_c }}°C</span>
+                        <span class="temperature-display__unit">air temperature</span>
+                    </div>
 
-                <dl class="current-stats">
-                    <div>
-                        <dt>UV index</dt>
-                        <dd>{{ weather.current.uv }}</dd>
-                    </div>
-                    <div>
-                        <dt>Humidity</dt>
-                        <dd>{{ weather.current.humidity }}%</dd>
-                    </div>
-                    <div>
-                        <dt>Pressure</dt>
-                        <dd>{{ (weather.current.pressure_mb * 0.750062)|round|int }} mmHg</dd>
-                    </div>
-                </dl>
+                    <dl class="current-stats">
+                        <div>
+                            <dt>Feels like</dt>
+                            <dd>
+                                {% if weather.current.feelslike_c is defined %}
+                                    <span class="temp-value" data-c="{{ weather.current.feelslike_c }}">{{ weather.current.feelslike_c }}°C</span>
+                                {% else %}
+                                    N/A
+                                {% endif %}
+                            </dd>
+                        </div>
+                        <div>
+                            <dt>UV index</dt>
+                            <dd>{{ weather.current.uv }}</dd>
+                        </div>
+                        <div>
+                            <dt>Humidity</dt>
+                            <dd>{{ weather.current.humidity }}%</dd>
+                        </div>
+                        <div>
+                            <dt>Pressure</dt>
+                            <dd>{{ (weather.current.pressure_mb * 0.750062)|round|int }} mmHg</dd>
+                        </div>
+                        <div>
+                            <dt>Wind</dt>
+                            <dd>
+                                {% if weather.current.wind_kph is defined %}
+                                    <span class="speed-value" data-kmh="{{ weather.current.wind_kph }}">{{ weather.current.wind_kph }} km/h</span>
+                                    {% if weather.current.wind_dir is defined %}
+                                        <span class="stat-note">{{ weather.current.wind_dir }}</span>
+                                    {% endif %}
+                                {% else %}
+                                    N/A
+                                {% endif %}
+                            </dd>
+                        </div>
+                        <div>
+                            <dt>Gusts</dt>
+                            <dd>
+                                {% if weather.current.gust_kph is defined %}
+                                    <span class="speed-value" data-kmh="{{ weather.current.gust_kph }}">{{ weather.current.gust_kph }} km/h</span>
+                                {% else %}
+                                    N/A
+                                {% endif %}
+                            </dd>
+                        </div>
+                        <div>
+                            <dt>Cloud cover</dt>
+                            <dd>
+                                {% if weather.current.cloud is defined %}
+                                    {{ weather.current.cloud }}%
+                                {% else %}
+                                    N/A
+                                {% endif %}
+                            </dd>
+                        </div>
+                        <div>
+                            <dt>Visibility</dt>
+                            <dd>
+                                {% if weather.current.vis_km is defined %}
+                                    {{ weather.current.vis_km }} km
+                                {% else %}
+                                    N/A
+                                {% endif %}
+                            </dd>
+                        </div>
+                        <div>
+                            <dt>Precipitation</dt>
+                            <dd>
+                                {% if weather.current.precip_mm is defined %}
+                                    {{ weather.current.precip_mm }} mm
+                                {% else %}
+                                    N/A
+                                {% endif %}
+                            </dd>
+                        </div>
+                    </dl>
+                </div>
 
                 <div class="snow-status">
                     <span>Snow condition</span>

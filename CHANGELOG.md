@@ -11,6 +11,11 @@ All notable changes to **Weatherender** (formerly *Weather*), organized by date 
   preserving temperature and wind conversions.
 - Place the Weatherender avatar in the left masthead brand block and keep
   the production frontend to a single Jinja template.
+- Serve the avatar from local static assets so the CSP allows it to load.
+- Expand the current-conditions panel with feels-like temperature, wind
+  direction, gusts, cloud cover, visibility, and precipitation.
+- Remove the hourly table's inner scroll area on desktop and align the
+  forecast panels to a shared height.
 
 ## 2026-12-14 — Snowfall intensity labels
 

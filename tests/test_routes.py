@@ -12,10 +12,7 @@ class TestRoutes:
 
         assert "{{" in template
         assert "{%" in template
-        assert (
-            "https://avatars.githubusercontent.com/u/323290598?s=60&v=4"
-            in template
-        )
+        assert "images/weatherender-avatar.png" in template
         assert '<a class="brand"' in template
         brand = template.split('<a class="brand"', 1)[1].split("</a>", 1)[0]
         assert 'class="weatherender-avatar"' in brand
@@ -76,6 +73,10 @@ class TestRoutes:
         assert b'aria-pressed="false"' in response.data
         assert b'aria-live="polite"' in response.data
         assert b'class="forecast-grid"' in response.data
+        assert b'images/weatherender-avatar.png' in response.data
+        assert b'<dt>Feels like</dt>' in response.data
+        assert b'<dt>Wind</dt>' in response.data
+        assert b'<dt>Visibility</dt>' in response.data
 
     @patch("weatherender.WEB.app.SessionLocal")
     @patch("weatherender.WEB.app.Config")
