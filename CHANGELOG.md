@@ -2,6 +2,16 @@
 
 All notable changes to **Weatherender** (formerly *Weather*), organized by date and grouped by theme. Reconstructed directly from `git log`.
 
+## 2026-12-15 — Frontend refactor
+
+- Rebuild the Flask weather dashboard with an Ocean Depths visual system,
+  responsive instrument-style layout, accessible landmarks, and clearer
+  current-condition and forecast hierarchy.
+- Simplify unit switching to accessible metric and imperial states while
+  preserving temperature and wind conversions.
+- Place the Weatherender avatar in the left masthead brand block and keep
+  the production frontend to a single Jinja template.
+
 ## 2026-12-14 — Snowfall intensity labels
 
 - Add current snowfall intensity to snow condition statuses: light snow adds "with light powder", moderate snow adds "with powder", and heavy snow reports "Powder".
