@@ -67,24 +67,6 @@
                 </div>
             </form>
 
-            <section class="favorite-cities" aria-labelledby="favorites-heading">
-                <h2 id="favorites-heading">Favorite cities</h2>
-                <div class="favorite-cities__list">
-                    {% for favorite in ("Amsterdam", "New York", "Tokyo", "Moscow", "Berlin") %}
-                        <button
-                            class="favorite-city"
-                            type="button"
-                            data-city="{{ favorite }}"
-                            aria-label="Get weather for {{ favorite }}">
-                            <svg aria-hidden="true" viewBox="0 0 16 16" focusable="false">
-                                <path d="M8 14s5-5.2 5-8.5a5 5 0 1 0-10 0C3 8.8 8 14 8 14Zm0-6.5a2 2 0 1 1 0-4 2 2 0 0 1 0 4Z"></path>
-                            </svg>
-                            <span>{{ favorite }}</span>
-                        </button>
-                    {% endfor %}
-                </div>
-            </section>
-
             {% if error %}
                 <p class="error" role="alert">{{ error }}</p>
             {% endif %}
@@ -201,6 +183,24 @@
                         {% endif %}
                     </strong>
                 </div>
+
+                <section class="favorite-cities" aria-labelledby="favorites-heading">
+                    <h2 id="favorites-heading">Favorite cities</h2>
+                    <div class="favorite-cities__list">
+                        {% for favorite in ("Amsterdam", "New York", "Tokyo", "Moscow", "Berlin") %}
+                            <button
+                                class="favorite-city"
+                                type="button"
+                                data-city="{{ favorite }}"
+                                aria-label="Get weather for {{ favorite }}">
+                                <svg aria-hidden="true" viewBox="0 0 16 16" focusable="false">
+                                    <path d="M8 14s5-5.2 5-8.5a5 5 0 1 0-10 0C3 8.8 8 14 8 14Zm0-6.5a2 2 0 1 1 0-4 2 2 0 0 1 0 4Z"></path>
+                                </svg>
+                                <span>{{ favorite }}</span>
+                            </button>
+                        {% endfor %}
+                    </div>
+                </section>
             </section>
 
             <section class="forecast-grid" aria-label="Weather forecasts">

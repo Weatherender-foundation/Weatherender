@@ -19,6 +19,8 @@ All notable changes to **Weatherender** (formerly *Weather*), organized by date 
 - Add favorite-city quick searches and responsive temperature, pressure, and
   precipitation trend charts to the dashboard. Favorite selections submit
   directly, and an hourly humidity chart completes the trends panel.
+- Move favorite-city quick searches into the current-conditions card beneath
+  the snow condition row.
 
 ## 2026-12-14 — Snowfall intensity labels
 

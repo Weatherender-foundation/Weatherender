@@ -78,8 +78,24 @@ class TestRoutes:
         assert b"<dt>Visibility</dt>" in response.data
         assert b"<dt>Snow</dt>" not in response.data
         assert b'<h2 id="favorites-heading">Favorite cities</h2>' in response.data
-        for city in (b"Amsterdam", b"New York", b"Tokyo", b"Moscow", b"Berlin"):
+        search_panel = response.data.split(b'<section class="search-panel"', 1)[
+            1
+        ].split(b"</section>", 1)[0]
+        current_panel = response.data.split(b'class="current-panel"', 1)[1].split(
+            b'class="forecast-grid"', 1
+        )[0]
+        assert b"Favorite cities" not in search_panel
+        assert b"Favorite cities" in current_panel
+        assert current_panel.index(b"Snow condition") < current_panel.index(
+            b"Favorite cities"
+        )
+        cities = (b"Amsterdam", b"New York", b"Tokyo", b"Moscow", b"Berlin")
+        for city in cities:
             assert city in response.data
+        city_positions = [
+            current_panel.index(b'data-city="' + city + b'"') for city in cities
+        ]
+        assert city_positions == sorted(city_positions)
         assert b'<h2 id="trends-heading">Trends</h2>' in response.data
         for trend in (b"temperature", b"pressure", b"precipitation", b"humidity"):
             assert b'data-trend="' + trend + b'"' in response.data
