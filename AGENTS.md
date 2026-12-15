@@ -124,19 +124,24 @@ Read-only inspection, focused questions, and test design are always allowed.
 
 ## Frontend and Visual Work
 
+**Mandatory Skill Usage:** Always read and follow the relevant `SKILL.md` files in `.agents/skills/` before starting any frontend, UI, visual, or browser-related task:
+
+- **`frontend-design`**: Mandatory for all UI/UX design, layout, styling, and frontend component work.
+- **`theme-factory`**: Mandatory whenever creating, selecting, or applying color palettes, typography, or visual themes (refer to `theme-showcase.pdf` and `themes/`).
+- **`web-artifacts-builder`**: Mandatory when building standalone web artifacts, interactive prototypes, or self-contained HTML/JS/CSS bundles.
+- **`canvas-design`**: Mandatory for static visual artifacts, custom graphics, posters, or canvas-based illustrations (use fonts from `canvas-fonts/`).
+- **`webapp-testing`**: Mandatory after any browser or UI changes to verify rendering, console output, network behavior, and responsive layouts.
+
+### Core Execution Rules
+
 - Ground visual decisions in the product's subject, audience, and primary task.
-- Use deliberate typography, color, layout, spacing, and motion. Avoid generic
-  template patterns unless the brief explicitly asks for them.
+- Use deliberate typography, color, layout, spacing, and motion. Avoid generic template patterns unless the brief explicitly asks for them.
 - Keep one memorable visual idea and let supporting elements remain quiet.
-- Preserve responsive behavior, visible keyboard focus, reduced-motion support,
-  and accessible contrast.
+- Preserve responsive behavior, visible keyboard focus, reduced-motion support, and accessible contrast.
 - Use the existing frontend architecture and conventions.
-- For browser changes, verify the rendered result, console output, network
-  behavior, and responsive layout.
-- For static visual artifacts, create original work and avoid copying existing
-  artists or copyrighted compositions.
-- When applying a theme, use the selected theme consistently and verify contrast
-  and readability.
+- For browser changes, verify the rendered result, console output, network behavior, and responsive layout using the `webapp-testing` workflow.
+- For static visual artifacts, create original work via `canvas-design` and avoid copying existing artists or copyrighted compositions.
+- When applying a theme via `theme-factory`, use the selected theme consistently and verify contrast and readability.
 
 ## Code Review and Quality
 
