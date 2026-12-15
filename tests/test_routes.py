@@ -1,7 +1,31 @@
+from pathlib import Path
 from unittest.mock import MagicMock, patch
 
 
 class TestRoutes:
+    def test_production_template_uses_jinja_and_has_avatar(self):
+        template_path = (
+            Path(__file__).parents[1]
+            / "src/weatherender/WEB/templates/index.html"
+        )
+        template = template_path.read_text(encoding="utf-8")
+
+        assert "{{" in template
+        assert "{%" in template
+        assert (
+            "https://avatars.githubusercontent.com/u/323290598?s=60&v=4"
+            in template
+        )
+        assert '<a class="brand"' in template
+        brand = template.split('<a class="brand"', 1)[1].split("</a>", 1)[0]
+        assert 'class="weatherender-avatar"' in brand
+        assert 'class="brand-mark"' not in brand
+        assert '<div class="masthead-actions">' in template
+        actions = template.split('<div class="masthead-actions">', 1)[1].split(
+            "</div>", 1
+        )[0]
+        assert 'class="weatherender-avatar"' not in actions
+
     @patch("weatherender.WEB.app.SessionLocal")
     @patch("weatherender.WEB.app.Config")
     def test_index_get_no_api_key_shows_key_prompt(
@@ -39,6 +63,19 @@ class TestRoutes:
         response = client.get("/")
         assert response.status_code == 200
         assert b"Berlin" in response.data
+        brand = response.data.split(b'<a class="brand"', 1)[1].split(b"</a>", 1)[0]
+        assert b'class="weatherender-avatar"' in brand
+        assert b'class="brand-mark"' not in brand
+        actions = response.data.split(b'<div class="masthead-actions">', 1)[1].split(
+            b"</div>", 1
+        )[0]
+        assert b'class="weatherender-avatar"' not in actions
+        assert b'href="/static/css/style.css"' in response.data
+        assert b'src="/static/js/units.js"' in response.data
+        assert b'id="weather-dashboard"' in response.data
+        assert b'aria-pressed="false"' in response.data
+        assert b'aria-live="polite"' in response.data
+        assert b'class="forecast-grid"' in response.data
 
     @patch("weatherender.WEB.app.SessionLocal")
     @patch("weatherender.WEB.app.Config")

@@ -2,158 +2,218 @@
 <html
     lang="en"
     class="{{ bg_class }}"
-    data-condition="{{ weather.current.condition.text|lower if weather else 'default' }}">
+    data-condition="{{ weather.current.condition.text|lower if weather else 'default' }}"
+    data-unit="metric">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Weatherender</title>
-    <meta name="description" content="Production-grade weather application with a Flask web UI and CLI tool, featuring Redis caching, PostgreSQL persistence, and fully automated Docker/CI workflows made by Lyapin Alexey">
+    <meta name="theme-color" content="#1a2332">
+    <title>Weatherender · Weather intelligence for skiers</title>
+    <meta name="description" content="Weatherender provides current conditions and forecasts for skiing destinations.">
     <link rel="shortcut icon" href="{{ url_for('static', filename='images/favicon.png') }}" type="image/png">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
 </head>
 
 <body class="{{ bg_class }}" data-condition="{{ weather.current.condition.text|lower if weather else 'default' }}">
-<div class="weather-scene" aria-hidden="true">
-    <div class="sun-glow"></div>
-    <div class="cloud cloud-one"></div>
-    <div class="cloud cloud-two"></div>
-    <div class="rain rain-one"></div>
-    <div class="rain rain-two"></div>
-    <div class="rain rain-three"></div>
-    <div class="lightning"></div>
-    <div class="stars"></div>
-    <div class="particles"></div>
-</div>
-<div class="card" id="main-card">
-    <div class="block block-current">
-        <div class="title-row">
-            <div>
-                <p class="eyebrow">Weather dashboard</p>
-                <h1>🌤 Weatherender forecast</h1>
-            </div>
-            <button type="button" id="unit-toggle" class="unit-toggle" aria-label="Toggle weather units">°C / °F | km/h / mph</button>
+<div class="weather-shell">
+    <header class="masthead">
+        <a class="brand" href="/" aria-label="Weatherender home">
+            <img
+                class="weatherender-avatar"
+                src="https://avatars.githubusercontent.com/u/323290598?s=60&v=4"
+                alt="Weatherender"
+                width="44"
+                height="44">
+            <span>
+                <strong>Weatherender</strong>
+                <small>Weather intelligence for skiers</small>
+            </span>
+        </a>
+
+        <div class="masthead-actions">
+            <time class="data-time" datetime="{{ now }}">Data for {{ now }} UTC</time>
+            <button
+                type="button"
+                id="unit-toggle"
+                class="unit-toggle"
+                aria-label="Switch to imperial units"
+                aria-pressed="false"
+                data-unit="metric">
+                Metric
+            </button>
         </div>
-        <div class="time">Data for: {{ now }}</div>
+    </header>
 
-        <form class="search-form" method="POST">
-            <input type="text" name="city" placeholder="Enter city (e.g., Paris)" required>
-            <button type="submit">Get Info</button>
-        </form>
+    <main id="weather-dashboard" class="dashboard" aria-label="Weather dashboard">
+        <section class="search-panel" aria-labelledby="search-heading">
+            <div class="search-panel__copy">
+                <p class="section-kicker">Field station</p>
+                <h1 id="search-heading">Weather, mapped to where you are.</h1>
+                <p>Check current conditions, the next 24 hours, and the three-day outlook.</p>
+            </div>
 
-        {% if error %}
-            <p class="error">{{ error }}</p>
-        {% endif %}
+            <form class="search-form" method="POST">
+                <label for="city-search">City or coordinates</label>
+                <div class="search-form__control">
+                    <input
+                        id="city-search"
+                        type="text"
+                        name="city"
+                        placeholder="Paris, 48.8566,2.3522"
+                        value="{{ city or '' }}"
+                        autocomplete="address-level2"
+                        required>
+                    <button type="submit">Get weather</button>
+                </div>
+            </form>
+
+            {% if error %}
+                <p class="error" role="alert">{{ error }}</p>
+            {% endif %}
+        </section>
 
         {% if weather %}
-            <div class="weather-hero">
-                <div class="weather-badge">Live conditions</div>
-                <div class="hero-main">
-                    <div class="hero-copy">
-                        <div class="city-meta">{{ weather.location.region }}, {{ weather.location.country }}</div>
-                        <div class="condition-pill" id="current-cond">{{ weather.current.condition.text }}</div>
-                    </div>
-                    <div class="hero-temp">
-                        <span class="temp-value" data-c="{{ weather.current.temp_c }}">{{ weather.current.temp_c }}°C</span>
-                    </div>
+            <section
+                class="current-panel"
+                id="current-panel"
+                aria-labelledby="current-heading"
+                aria-live="polite">
+                <div class="current-panel__topline">
+                    <p class="section-kicker">Current conditions</p>
+                    <span class="condition">{{ weather.current.condition.text }}</span>
                 </div>
-                <div class="hero-stats">
-                    <div class="stat-pill">
-                        <span class="label">UV</span>
-                        <strong>{{ weather.current.uv }}</strong>
-                    </div>
-                    <div class="stat-pill">
-                        <span class="label">Humidity</span>
-                        <strong>{{ weather.current.humidity }}%</strong>
-                    </div>
-                    <div class="stat-pill">
-                        <span class="label">Pressure</span>
-                        <strong>{{ (weather.current.pressure_mb * 0.750062)|round|int }} mmHg</strong>
-                    </div>
-                </div>
-            </div>
 
-            <div class="weather-info">
-                <div class="info-heading">Current details</div>
-                <p><strong>🌡 Temperature:</strong>
+                <div class="current-panel__location">
+                    <h2 id="current-heading">{{ weather.location.name }}</h2>
+                    <p>{{ weather.location.region }}, {{ weather.location.country }}</p>
+                </div>
+
+                <div class="temperature-display">
                     <span class="temp-value" data-c="{{ weather.current.temp_c }}">{{ weather.current.temp_c }}°C</span>
-                </p>
-                <p><strong>📝 Condition:</strong> <span id="current-cond-alt">{{ weather.current.condition.text }}</span></p>
-                <p><strong>☀️ UV Index:</strong> {{ weather.current.uv }}</p>
-                <p><strong>⏲ Pressure:</strong> {{ (weather.current.pressure_mb * 0.750062)|round|int }} mmHg</p>
-                <p><strong>💧 Humidity:</strong> {{ weather.current.humidity }}%</p>
-                <p>
-                    <strong>⛷️ Snow Condition:</strong>
-                    <span id="snow-status">
+                    <span class="temperature-display__unit">air temperature</span>
+                </div>
+
+                <dl class="current-stats">
+                    <div>
+                        <dt>UV index</dt>
+                        <dd>{{ weather.current.uv }}</dd>
+                    </div>
+                    <div>
+                        <dt>Humidity</dt>
+                        <dd>{{ weather.current.humidity }}%</dd>
+                    </div>
+                    <div>
+                        <dt>Pressure</dt>
+                        <dd>{{ (weather.current.pressure_mb * 0.750062)|round|int }} mmHg</dd>
+                    </div>
+                </dl>
+
+                <div class="snow-status">
+                    <span>Snow condition</span>
+                    <strong id="snow-status">
                         {% if snow_info is defined and snow_info %}
                             {{ snow_info.status }}
                         {% else %}
                             N/A
                         {% endif %}
-                    </span>
-                </p>
-            </div>
-        {% endif %}
-    </div>
-
-    {% if weather %}
-        <div class="block block-hourly">
-            <h3>⏰ 24-Hour Forecast</h3>
-
-            <div class="table-container hourly-container">
-                <table>
-                    <thead>
-                        <tr>
-                            <th>Time</th>
-                            <th>Temperature</th>
-                            <th>Precipitation %</th>
-                            <th>UV Index</th>
-                            <th>Pressure</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        {% for hour in hourly %}
-                        <tr>
-                            <td><strong>{{ hour.time | first if hour.time is iterable and hour.time is not string else hour.time }}</strong></td>
-                            <td><span class="temp-value" data-c="{{ hour.temp }}">{{ hour.temp }}°C</span></td>
-                            <td>{{ hour.precipitation }}%</td>
-                            <td>{{ hour.uv }}</td>
-                            <td>{{ hour.pressure }} mmHg</td>
-                        </tr>
-                        {% endfor %}
-                    </tbody>
-                </table>
-            </div>
-        </div>
-
-        <div class="block block-daily">
-            <h3>📅 3-Day Forecast</h3>
-            <div class="daily-cards">
-                {% for day in daily %}
-                <div class="day-card">
-                    <div class="day-date">{{ day.date }}</div>
-                    <div class="day-temp">🌡 <span class="temp-value" data-c="{{ day.temp }}">{{ day.temp }}°C</span></div>
-                    <div class="day-details">
-                        <p><strong>🌧 Precip:</strong> {{ day.precipitation }} mm</p>
-                        <p><strong>☔ Chance:</strong> {{ day.chance_precip }}%</p>
-                        <p><strong>☀️ Max UV:</strong> {{ day.uv }}</p>
-                        <p><strong>💨 Wind:</strong> <span class="speed-value" data-kmh="{{ day.wind }}">{{ day.wind }} km/h</span></p>
-                        <p><strong>🌪 Gusts:</strong> <span class="speed-value" data-kmh="{{ day.gust }}">{{ day.gust }} km/h</span></p>
-
-                        {% if day.snow_state and day.snow_state.status %}
-                            <p><strong>⛷️ Snow:</strong> {{ day.snow_state.status }}</p>
-                        {% endif %}
-                    </div>
+                    </strong>
                 </div>
-                {% endfor %}
-            </div>
-        </div>
-    {% endif %}
+            </section>
 
+            <section class="forecast-grid" aria-label="Weather forecasts">
+                <article class="hourly-panel" aria-labelledby="hourly-heading">
+                    <div class="panel-heading">
+                        <div>
+                            <p class="section-kicker">Hourly</p>
+                            <h2 id="hourly-heading">24-hour outlook</h2>
+                        </div>
+                        <span class="panel-heading__count">{{ hourly|length }} readings</span>
+                    </div>
+
+                    <div class="table-container">
+                        <table>
+                            <caption class="visually-hidden">Hourly weather forecast</caption>
+                            <thead>
+                                <tr>
+                                    <th scope="col">Time</th>
+                                    <th scope="col">Temperature</th>
+                                    <th scope="col">Precipitation</th>
+                                    <th scope="col">UV</th>
+                                    <th scope="col">Pressure</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for hour in hourly %}
+                                    <tr>
+                                        <th scope="row">{{ hour.time }}</th>
+                                        <td><span class="temp-value" data-c="{{ hour.temp }}">{{ hour.temp }}°C</span></td>
+                                        <td>{{ hour.precipitation }}%</td>
+                                        <td>{{ hour.uv }}</td>
+                                        <td>{{ hour.pressure }} mmHg</td>
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </article>
+
+                <article class="daily-panel" aria-labelledby="daily-heading">
+                    <div class="panel-heading">
+                        <div>
+                            <p class="section-kicker">Daily</p>
+                            <h2 id="daily-heading">Three-day forecast</h2>
+                        </div>
+                    </div>
+
+                    <div class="daily-list">
+                        {% for day in daily %}
+                            <article class="day-card">
+                                <div class="day-card__head">
+                                    <time>{{ day.date }}</time>
+                                    <strong class="day-temp">
+                                        <span class="temp-value" data-c="{{ day.temp }}">{{ day.temp }}°C</span>
+                                    </strong>
+                                </div>
+                                <dl class="day-details">
+                                    <div>
+                                        <dt>Precipitation</dt>
+                                        <dd>{{ day.precipitation }} mm</dd>
+                                    </div>
+                                    <div>
+                                        <dt>Chance</dt>
+                                        <dd>{{ day.chance_precip }}%</dd>
+                                    </div>
+                                    <div>
+                                        <dt>Max UV</dt>
+                                        <dd>{{ day.uv }}</dd>
+                                    </div>
+                                    <div>
+                                        <dt>Wind</dt>
+                                        <dd><span class="speed-value" data-kmh="{{ day.wind }}">{{ day.wind }} km/h</span></dd>
+                                    </div>
+                                    <div>
+                                        <dt>Gusts</dt>
+                                        <dd><span class="speed-value" data-kmh="{{ day.gust }}">{{ day.gust }} km/h</span></dd>
+                                    </div>
+                                    {% if day.snow_state and day.snow_state.status %}
+                                        <div>
+                                            <dt>Snow</dt>
+                                            <dd>{{ day.snow_state.status }}</dd>
+                                        </div>
+                                    {% endif %}
+                                </dl>
+                            </article>
+                        {% endfor %}
+                    </div>
+                </article>
+            </section>
+        {% endif %}
+    </main>
 </div>
 
 <footer class="site-footer">
     <a class="contact-button" href="mailto:alexey.lyapin.inbox@gmail.com?subject=Weatherender%20feedback">
-        ✉️ Contact maintainer
+        Contact maintainer
     </a>
     <p>
         &copy; 2026 Weatherender Foundation · Created and maintained by Alexey Lyapin.<br>
