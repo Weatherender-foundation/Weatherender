@@ -67,6 +67,24 @@
                 </div>
             </form>
 
+            <section class="favorite-cities" aria-labelledby="favorites-heading">
+                <h2 id="favorites-heading">Favorite cities</h2>
+                <div class="favorite-cities__list">
+                    {% for favorite in ("Amsterdam", "New York", "Tokyo", "Moscow", "Berlin") %}
+                        <button
+                            class="favorite-city"
+                            type="button"
+                            data-city="{{ favorite }}"
+                            aria-label="Get weather for {{ favorite }}">
+                            <svg aria-hidden="true" viewBox="0 0 16 16" focusable="false">
+                                <path d="M8 14s5-5.2 5-8.5a5 5 0 1 0-10 0C3 8.8 8 14 8 14Zm0-6.5a2 2 0 1 1 0-4 2 2 0 0 1 0 4Z"></path>
+                            </svg>
+                            <span>{{ favorite }}</span>
+                        </button>
+                    {% endfor %}
+                </div>
+            </section>
+
             {% if error %}
                 <p class="error" role="alert">{{ error }}</p>
             {% endif %}
@@ -260,7 +278,8 @@
                                         <dt>Gusts</dt>
                                         <dd><span class="speed-value" data-kmh="{{ day.gust }}">{{ day.gust }} km/h</span></dd>
                                     </div>
-                                    {% if day.snow_state and day.snow_state.status %}
+                                    {% if day.snow_state and day.snow_state.status
+                                        and not day.snow_state.status.startswith("No snow") %}
                                         <div>
                                             <dt>Snow</dt>
                                             <dd>{{ day.snow_state.status }}</dd>
@@ -271,6 +290,98 @@
                         {% endfor %}
                     </div>
                 </article>
+            </section>
+
+            <section class="trends-panel" aria-labelledby="trends-heading">
+                <div class="panel-heading">
+                    <div>
+                        <p class="section-kicker">Forecast signals</p>
+                        <h2 id="trends-heading">Trends</h2>
+                    </div>
+                    <span class="panel-heading__count">Hourly and three-day data</span>
+                </div>
+
+                <div class="trend-grid">
+                    <figure class="trend-card">
+                        <figcaption class="trend-card__heading">
+                            <h3>Temperature</h3>
+                            <span class="trend-unit" data-unit-for="temperature">°C</span>
+                        </figcaption>
+                        <svg
+                            class="trend-chart"
+                            data-trend="temperature"
+                            data-values="{% for hour in hourly %}{{ hour.temp }}{% if not loop.last %},{% endif %}{% endfor %}"
+                            data-labels="{% for hour in hourly %}{{ hour.time }}{% if not loop.last %},{% endif %}{% endfor %}"
+                            role="img"
+                            aria-label="Hourly temperature forecast in degrees Celsius"
+                            viewBox="0 0 360 180"
+                            focusable="false"></svg>
+                        <div class="trend-legend">
+                            <span class="trend-legend__mark trend-legend__mark--line" aria-hidden="true"></span>
+                            <span>Hourly temperature</span>
+                        </div>
+                    </figure>
+
+                    <figure class="trend-card">
+                        <figcaption class="trend-card__heading">
+                            <h3>Pressure</h3>
+                            <span class="trend-unit" data-unit-for="pressure">hPa</span>
+                        </figcaption>
+                        <svg
+                            class="trend-chart"
+                            data-trend="pressure"
+                            data-values="{% for hour in hourly %}{{ hour.pressure }}{% if not loop.last %},{% endif %}{% endfor %}"
+                            data-labels="{% for hour in hourly %}{{ hour.time }}{% if not loop.last %},{% endif %}{% endfor %}"
+                            role="img"
+                            aria-label="Hourly pressure forecast in hectopascals"
+                            viewBox="0 0 360 180"
+                            focusable="false"></svg>
+                        <div class="trend-legend">
+                            <span class="trend-legend__mark trend-legend__mark--line" aria-hidden="true"></span>
+                            <span>Hourly pressure</span>
+                        </div>
+                    </figure>
+
+                    <figure class="trend-card">
+                        <figcaption class="trend-card__heading">
+                            <h3>Humidity</h3>
+                            <span class="trend-unit">%</span>
+                        </figcaption>
+                        <svg
+                            class="trend-chart"
+                            data-trend="humidity"
+                            data-values="{% for hour in hourly %}{{ hour.humidity }}{% if not loop.last %},{% endif %}{% endfor %}"
+                            data-labels="{% for hour in hourly %}{{ hour.time }}{% if not loop.last %},{% endif %}{% endfor %}"
+                            role="img"
+                            aria-label="Hourly humidity forecast in percent"
+                            viewBox="0 0 360 180"
+                            focusable="false"></svg>
+                        <div class="trend-legend">
+                            <span class="trend-legend__mark trend-legend__mark--line" aria-hidden="true"></span>
+                            <span>Hourly humidity</span>
+                        </div>
+                    </figure>
+
+                    <figure class="trend-card">
+                        <figcaption class="trend-card__heading">
+                            <h3>Precipitation</h3>
+                            <span class="trend-unit">mm/day</span>
+                        </figcaption>
+                        <svg
+                            class="trend-chart trend-chart--bars"
+                            data-trend="precipitation"
+                            data-values="{% for day in daily %}{{ day.precipitation }}{% if not loop.last %},{% endif %}{% endfor %}"
+                            data-labels="{% for day in daily %}{{ day.date }}{% if not loop.last %},{% endif %}{% endfor %}"
+                            role="img"
+                            aria-label="Three-day precipitation forecast in millimeters per day"
+                            viewBox="0 0 360 180"
+                            focusable="false"></svg>
+                        <div class="trend-legend">
+                            <span class="trend-legend__mark trend-legend__mark--bar" aria-hidden="true"></span>
+                            <span>Daily precipitation</span>
+                        </div>
+                    </figure>
+                </div>
             </section>
         {% endif %}
     </main>

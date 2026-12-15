@@ -271,6 +271,7 @@ def index() -> str:
                     {
                         "time": hour["time"].split(" ")[1],
                         "temp": round(hour["temp_c"], 2),
+                        "humidity": hour.get("humidity", current.get("humidity", 0)),
                         "precipitation": prob_precip,
                         "uv": round(hour["uv"]),
                         "pressure": round(hour["pressure_mb"] * 0.750062),

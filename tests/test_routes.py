@@ -5,8 +5,7 @@ from unittest.mock import MagicMock, patch
 class TestRoutes:
     def test_production_template_uses_jinja_and_has_avatar(self):
         template_path = (
-            Path(__file__).parents[1]
-            / "src/weatherender/WEB/templates/index.html"
+            Path(__file__).parents[1] / "src/weatherender/WEB/templates/index.html"
         )
         template = template_path.read_text(encoding="utf-8")
 
@@ -73,10 +72,20 @@ class TestRoutes:
         assert b'aria-pressed="false"' in response.data
         assert b'aria-live="polite"' in response.data
         assert b'class="forecast-grid"' in response.data
-        assert b'images/weatherender-avatar.png' in response.data
-        assert b'<dt>Feels like</dt>' in response.data
-        assert b'<dt>Wind</dt>' in response.data
-        assert b'<dt>Visibility</dt>' in response.data
+        assert b"images/weatherender-avatar.png" in response.data
+        assert b"<dt>Feels like</dt>" in response.data
+        assert b"<dt>Wind</dt>" in response.data
+        assert b"<dt>Visibility</dt>" in response.data
+        assert b"<dt>Snow</dt>" not in response.data
+        assert b'<h2 id="favorites-heading">Favorite cities</h2>' in response.data
+        for city in (b"Amsterdam", b"New York", b"Tokyo", b"Moscow", b"Berlin"):
+            assert city in response.data
+        assert b'<h2 id="trends-heading">Trends</h2>' in response.data
+        for trend in (b"temperature", b"pressure", b"precipitation", b"humidity"):
+            assert b'data-trend="' + trend + b'"' in response.data
+        assert b'data-values="760,760"' in response.data
+        assert b'data-values="0,0"' in response.data
+        assert b'data-values="44,68"' in response.data
 
     @patch("weatherender.WEB.app.SessionLocal")
     @patch("weatherender.WEB.app.Config")
@@ -214,6 +223,7 @@ class TestRoutes:
         response = client.post("/", data={"city": "Berlin"})
         assert response.status_code == 200
         assert b"Berlin" in response.data
+        mock_get_weather.assert_called_with("Berlin", api_key="fake-key")
         mock_get_city.assert_not_called()
 
     @patch("weatherender.WEB.app.SessionLocal")
