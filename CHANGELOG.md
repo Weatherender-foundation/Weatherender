@@ -16,6 +16,8 @@ All notable changes to **Weatherender** (formerly *Weather*), organized by date 
   direction, gusts, cloud cover, visibility, and precipitation.
 - Remove the hourly table's inner scroll area on desktop and align the
   forecast panels to a shared height.
+- Add favorite-city quick searches and responsive temperature, pressure, and
+  precipitation trend charts to the dashboard.
 
 ## 2026-12-14 — Snowfall intensity labels
 
