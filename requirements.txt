@@ -30,7 +30,7 @@ alembic==1.20.1
 asyncpg==0.32.0
 
 # --- Shared: caching ---
-redis==8.2.0
+redis==8.2.1
 types-redis==4.6.0.20241004
 
 # --- Shared: validation / config ---
@@ -47,7 +47,7 @@ pytest==9.2.0
 pytest_asyncio==1.5.0
 pytest-cov==7.1.0
 pre-commit==4.7.0
-ruff==0.17.7
+ruff==0.17.8
 mypy==2.5.0
 types-requests==2.33.0.20260906
 respx==0.23.1
