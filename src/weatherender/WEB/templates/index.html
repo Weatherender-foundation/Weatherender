@@ -8,7 +8,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="theme-color" content="#1a2332">
-    <title>Weatherender · Weather intelligence for skiers</title>
+    <title data-i18n="meta.title">Weatherender · Weather intelligence for skiers</title>
     <meta name="description" content="Weatherender provides current conditions and forecasts for skiing destinations.">
     <link rel="shortcut icon" href="{{ url_for('static', filename='images/favicon.png') }}" type="image/png">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
@@ -17,7 +17,7 @@
 <body class="{{ bg_class }}" data-condition="{{ weather.current.condition.text|lower if weather else 'default' }}">
 <div class="weather-shell">
     <header class="masthead">
-        <a class="brand" href="/" aria-label="Weatherender home">
+        <a class="brand" href="/" aria-label="Weatherender home" data-i18n-aria-label="brand.ariaLabel">
             <img
                 class="weatherender-avatar"
                 src="{{ url_for('static', filename='images/weatherender-avatar.png') }}"
@@ -26,12 +26,24 @@
                 height="44">
             <span>
                 <strong>Weatherender</strong>
-                <small>Weather intelligence for skiers</small>
+                <small data-i18n="brand.tagline">Weather intelligence for skiers</small>
             </span>
         </a>
 
         <div class="masthead-actions">
-            <time class="data-time" datetime="{{ now }}">Data for {{ now }} UTC</time>
+            <time
+                class="data-time"
+                datetime="{{ now }}"
+                data-i18n="masthead.dataTime"
+                data-now="{{ now }}">Data for {{ now }} UTC</time>
+            <button
+                type="button"
+                id="language-toggle"
+                class="language-toggle"
+                aria-label="Switch to Russian"
+                data-language="en">
+                English
+            </button>
             <button
                 type="button"
                 id="unit-toggle"
@@ -44,26 +56,31 @@
         </div>
     </header>
 
-    <main id="weather-dashboard" class="dashboard" aria-label="Weather dashboard">
+    <main
+        id="weather-dashboard"
+        class="dashboard"
+        aria-label="Weather dashboard"
+        data-i18n-aria-label="dashboard.ariaLabel">
         <section class="search-panel" aria-labelledby="search-heading">
             <div class="search-panel__copy">
-                <p class="section-kicker">Field station</p>
-                <h1 id="search-heading">Weather, mapped to where you are.</h1>
-                <p>Check current conditions, the next 24 hours, and the three-day outlook.</p>
+                <p class="section-kicker" data-i18n="search.kicker">Field station</p>
+                <h1 id="search-heading" data-i18n="search.heading">Weather, mapped to where you are.</h1>
+                <p data-i18n="search.description">Check current conditions, the next 24 hours, and the three-day outlook.</p>
             </div>
 
             <form class="search-form" method="POST">
-                <label for="city-search">City or coordinates</label>
+                <label for="city-search" data-i18n="search.label">City or coordinates</label>
                 <div class="search-form__control">
                     <input
                         id="city-search"
                         type="text"
                         name="city"
                         placeholder="Paris, 48.8566,2.3522"
+                        data-i18n-placeholder="search.placeholder"
                         value="{{ city or '' }}"
                         autocomplete="address-level2"
                         required>
-                    <button type="submit">Get weather</button>
+                    <button type="submit" data-i18n="search.submit">Get weather</button>
                 </div>
             </form>
 
@@ -79,8 +96,8 @@
                 aria-labelledby="current-heading"
                 aria-live="polite">
                 <div class="current-panel__topline">
-                    <p class="section-kicker">Current conditions</p>
-                    <span class="condition">{{ weather.current.condition.text }}</span>
+                    <p class="section-kicker" data-i18n="current.kicker">Current conditions</p>
+                    <span class="condition" data-i18n-text>{{ weather.current.condition.text }}</span>
                 </div>
 
                 <div class="current-panel__location">
@@ -91,12 +108,12 @@
                 <div class="current-panel__body">
                     <div class="temperature-display">
                         <span class="temp-value" data-c="{{ weather.current.temp_c }}">{{ weather.current.temp_c }}°C</span>
-                        <span class="temperature-display__unit">air temperature</span>
+                        <span class="temperature-display__unit" data-i18n="current.airTemperature">air temperature</span>
                     </div>
 
                     <dl class="current-stats">
                         <div>
-                            <dt>Feels like</dt>
+                            <dt data-i18n="current.feelsLike">Feels like</dt>
                             <dd>
                                 {% if weather.current.feelslike_c is defined %}
                                     <span class="temp-value" data-c="{{ weather.current.feelslike_c }}">{{ weather.current.feelslike_c }}°C</span>
@@ -106,19 +123,19 @@
                             </dd>
                         </div>
                         <div>
-                            <dt>UV index</dt>
+                            <dt data-i18n="current.uvIndex">UV index</dt>
                             <dd>{{ weather.current.uv }}</dd>
                         </div>
                         <div>
-                            <dt>Humidity</dt>
+                            <dt data-i18n="current.humidity">Humidity</dt>
                             <dd>{{ weather.current.humidity }}%</dd>
                         </div>
                         <div>
-                            <dt>Pressure</dt>
+                            <dt data-i18n="current.pressure">Pressure</dt>
                             <dd>{{ (weather.current.pressure_mb * 0.750062)|round|int }} mmHg</dd>
                         </div>
                         <div>
-                            <dt>Wind</dt>
+                            <dt data-i18n="current.wind">Wind</dt>
                             <dd>
                                 {% if weather.current.wind_kph is defined %}
                                     <span class="speed-value" data-kmh="{{ weather.current.wind_kph }}">{{ weather.current.wind_kph }} km/h</span>
@@ -131,7 +148,7 @@
                             </dd>
                         </div>
                         <div>
-                            <dt>Gusts</dt>
+                            <dt data-i18n="current.gusts">Gusts</dt>
                             <dd>
                                 {% if weather.current.gust_kph is defined %}
                                     <span class="speed-value" data-kmh="{{ weather.current.gust_kph }}">{{ weather.current.gust_kph }} km/h</span>
@@ -141,7 +158,7 @@
                             </dd>
                         </div>
                         <div>
-                            <dt>Cloud cover</dt>
+                            <dt data-i18n="current.cloudCover">Cloud cover</dt>
                             <dd>
                                 {% if weather.current.cloud is defined %}
                                     {{ weather.current.cloud }}%
@@ -151,7 +168,7 @@
                             </dd>
                         </div>
                         <div>
-                            <dt>Visibility</dt>
+                            <dt data-i18n="current.visibility">Visibility</dt>
                             <dd>
                                 {% if weather.current.vis_km is defined %}
                                     {{ weather.current.vis_km }} km
@@ -161,7 +178,7 @@
                             </dd>
                         </div>
                         <div>
-                            <dt>Precipitation</dt>
+                            <dt data-i18n="current.precipitation">Precipitation</dt>
                             <dd>
                                 {% if weather.current.precip_mm is defined %}
                                     {{ weather.current.precip_mm }} mm
@@ -174,8 +191,8 @@
                 </div>
 
                 <div class="snow-status">
-                    <span>Snow condition</span>
-                    <strong id="snow-status">
+                    <span data-i18n="current.snowCondition">Snow condition</span>
+                    <strong id="snow-status" data-i18n-text>
                         {% if snow_info is defined and snow_info %}
                             {{ snow_info.status }}
                         {% else %}
@@ -185,44 +202,48 @@
                 </div>
 
                 <section class="favorite-cities" aria-labelledby="favorites-heading">
-                    <h2 id="favorites-heading">Favorite cities</h2>
+                    <h2 id="favorites-heading" data-i18n="favorites.heading">Favorite cities</h2>
                     <div class="favorite-cities__list">
                         {% for favorite in ("Amsterdam", "New York", "Tokyo", "Moscow", "Berlin") %}
                             <button
                                 class="favorite-city"
                                 type="button"
                                 data-city="{{ favorite }}"
-                                aria-label="Get weather for {{ favorite }}">
+                                aria-label="Get weather for {{ favorite }}"
+                                data-i18n-aria-label="favorites.ariaLabel">
                                 <svg aria-hidden="true" viewBox="0 0 16 16" focusable="false">
                                     <path d="M8 14s5-5.2 5-8.5a5 5 0 1 0-10 0C3 8.8 8 14 8 14Zm0-6.5a2 2 0 1 1 0-4 2 2 0 0 1 0 4Z"></path>
                                 </svg>
-                                <span>{{ favorite }}</span>
+                                <span data-i18n-text>{{ favorite }}</span>
                             </button>
                         {% endfor %}
                     </div>
                 </section>
             </section>
 
-            <section class="forecast-grid" aria-label="Weather forecasts">
+            <section class="forecast-grid" aria-label="Weather forecasts" data-i18n-aria-label="forecasts.ariaLabel">
                 <article class="hourly-panel" aria-labelledby="hourly-heading">
                     <div class="panel-heading">
                         <div>
-                            <p class="section-kicker">Hourly</p>
-                            <h2 id="hourly-heading">24-hour outlook</h2>
+                            <p class="section-kicker" data-i18n="hourly.kicker">Hourly</p>
+                            <h2 id="hourly-heading" data-i18n="hourly.heading">24-hour outlook</h2>
                         </div>
-                        <span class="panel-heading__count">{{ hourly|length }} readings</span>
+                        <span
+                            class="panel-heading__count"
+                            data-i18n="hourly.count"
+                            data-count="{{ hourly|length }}">{{ hourly|length }} readings</span>
                     </div>
 
                     <div class="table-container">
                         <table>
-                            <caption class="visually-hidden">Hourly weather forecast</caption>
+                            <caption class="visually-hidden" data-i18n="hourly.caption">Hourly weather forecast</caption>
                             <thead>
                                 <tr>
-                                    <th scope="col">Time</th>
-                                    <th scope="col">Temperature</th>
-                                    <th scope="col">Precipitation</th>
-                                    <th scope="col">UV</th>
-                                    <th scope="col">Pressure</th>
+                                    <th scope="col" data-i18n="table.time">Time</th>
+                                    <th scope="col" data-i18n="table.temperature">Temperature</th>
+                                    <th scope="col" data-i18n="table.precipitation">Precipitation</th>
+                                    <th scope="col" data-i18n="table.uv">UV</th>
+                                    <th scope="col" data-i18n="table.pressure">Pressure</th>
                                 </tr>
                             </thead>
                             <tbody>
@@ -243,8 +264,8 @@
                 <article class="daily-panel" aria-labelledby="daily-heading">
                     <div class="panel-heading">
                         <div>
-                            <p class="section-kicker">Daily</p>
-                            <h2 id="daily-heading">Three-day forecast</h2>
+                            <p class="section-kicker" data-i18n="daily.kicker">Daily</p>
+                            <h2 id="daily-heading" data-i18n="daily.heading">Three-day forecast</h2>
                         </div>
                     </div>
 
@@ -259,30 +280,30 @@
                                 </div>
                                 <dl class="day-details">
                                     <div>
-                                        <dt>Precipitation</dt>
+                                        <dt data-i18n="day.precipitation">Precipitation</dt>
                                         <dd>{{ day.precipitation }} mm</dd>
                                     </div>
                                     <div>
-                                        <dt>Chance</dt>
+                                        <dt data-i18n="day.chance">Chance</dt>
                                         <dd>{{ day.chance_precip }}%</dd>
                                     </div>
                                     <div>
-                                        <dt>Max UV</dt>
+                                        <dt data-i18n="day.maxUv">Max UV</dt>
                                         <dd>{{ day.uv }}</dd>
                                     </div>
                                     <div>
-                                        <dt>Wind</dt>
+                                        <dt data-i18n="day.wind">Wind</dt>
                                         <dd><span class="speed-value" data-kmh="{{ day.wind }}">{{ day.wind }} km/h</span></dd>
                                     </div>
                                     <div>
-                                        <dt>Gusts</dt>
+                                        <dt data-i18n="day.gusts">Gusts</dt>
                                         <dd><span class="speed-value" data-kmh="{{ day.gust }}">{{ day.gust }} km/h</span></dd>
                                     </div>
                                     {% if day.snow_state and day.snow_state.status
                                         and not day.snow_state.status.startswith("No snow") %}
                                         <div>
-                                            <dt>Snow</dt>
-                                            <dd>{{ day.snow_state.status }}</dd>
+                                            <dt data-i18n="day.snow">Snow</dt>
+                                            <dd data-i18n-text>{{ day.snow_state.status }}</dd>
                                         </div>
                                     {% endif %}
                                 </dl>
@@ -295,16 +316,16 @@
             <section class="trends-panel" aria-labelledby="trends-heading">
                 <div class="panel-heading">
                     <div>
-                        <p class="section-kicker">Forecast signals</p>
-                        <h2 id="trends-heading">Trends</h2>
+                        <p class="section-kicker" data-i18n="trends.kicker">Forecast signals</p>
+                        <h2 id="trends-heading" data-i18n="trends.heading">Trends</h2>
                     </div>
-                    <span class="panel-heading__count">Hourly and three-day data</span>
+                    <span class="panel-heading__count" data-i18n="trends.count">Hourly and three-day data</span>
                 </div>
 
                 <div class="trend-grid">
                     <figure class="trend-card">
                         <figcaption class="trend-card__heading">
-                            <h3>Temperature</h3>
+                            <h3 data-i18n="trends.temperature">Temperature</h3>
                             <span class="trend-unit" data-unit-for="temperature">°C</span>
                         </figcaption>
                         <svg
@@ -318,13 +339,13 @@
                             focusable="false"></svg>
                         <div class="trend-legend">
                             <span class="trend-legend__mark trend-legend__mark--line" aria-hidden="true"></span>
-                            <span>Hourly temperature</span>
+                            <span data-i18n="trends.hourlyTemperature">Hourly temperature</span>
                         </div>
                     </figure>
 
                     <figure class="trend-card">
                         <figcaption class="trend-card__heading">
-                            <h3>Pressure</h3>
+                            <h3 data-i18n="trends.pressure">Pressure</h3>
                             <span class="trend-unit" data-unit-for="pressure">hPa</span>
                         </figcaption>
                         <svg
@@ -338,13 +359,13 @@
                             focusable="false"></svg>
                         <div class="trend-legend">
                             <span class="trend-legend__mark trend-legend__mark--line" aria-hidden="true"></span>
-                            <span>Hourly pressure</span>
+                            <span data-i18n="trends.hourlyPressure">Hourly pressure</span>
                         </div>
                     </figure>
 
                     <figure class="trend-card">
                         <figcaption class="trend-card__heading">
-                            <h3>Humidity</h3>
+                            <h3 data-i18n="trends.humidity">Humidity</h3>
                             <span class="trend-unit">%</span>
                         </figcaption>
                         <svg
@@ -358,13 +379,13 @@
                             focusable="false"></svg>
                         <div class="trend-legend">
                             <span class="trend-legend__mark trend-legend__mark--line" aria-hidden="true"></span>
-                            <span>Hourly humidity</span>
+                            <span data-i18n="trends.hourlyHumidity">Hourly humidity</span>
                         </div>
                     </figure>
 
                     <figure class="trend-card">
                         <figcaption class="trend-card__heading">
-                            <h3>Precipitation</h3>
+                            <h3 data-i18n="trends.precipitation">Precipitation</h3>
                             <span class="trend-unit">mm/day</span>
                         </figcaption>
                         <svg
@@ -378,7 +399,7 @@
                             focusable="false"></svg>
                         <div class="trend-legend">
                             <span class="trend-legend__mark trend-legend__mark--bar" aria-hidden="true"></span>
-                            <span>Daily precipitation</span>
+                            <span data-i18n="trends.dailyPrecipitation">Daily precipitation</span>
                         </div>
                     </figure>
                 </div>
@@ -388,16 +409,17 @@
 </div>
 
 <footer class="site-footer">
-    <a class="contact-button" href="mailto:alexey.lyapin.inbox@gmail.com?subject=Weatherender%20feedback">
+    <a class="contact-button" href="mailto:alexey.lyapin.inbox@gmail.com?subject=Weatherender%20feedback" data-i18n="footer.contact">
         Contact maintainer
     </a>
     <p>
-        &copy; 2026 Weatherender Foundation · Created and maintained by Alexey Lyapin.<br>
-        Licensed under the <a href="https://github.com/Weatherender-foundation/Weatherender/blob/main/LICENSE">GNU AGPL v3.0</a>.
-        Project name and branding are covered by <a href="https://github.com/Weatherender-foundation/Weatherender/blob/main/TRADEMARKS.md">separate terms</a>.
+        <span data-i18n="footer.copyright">&copy; 2026 Weatherender Foundation · Created and maintained by Alexey Lyapin.</span><br>
+        <span data-i18n="footer.licensed">Licensed under the</span> <a href="https://github.com/Weatherender-foundation/Weatherender/blob/main/LICENSE">GNU AGPL v3.0</a>.
+        <span data-i18n="footer.trademarks">Project name and branding are covered by</span> <a href="https://github.com/Weatherender-foundation/Weatherender/blob/main/TRADEMARKS.md" data-i18n="footer.terms">separate terms</a>.
     </p>
 </footer>
 
+<script src="{{ url_for('static', filename='js/i18n.js') }}"></script>
 <script src="{{ url_for('static', filename='js/units.js') }}"></script>
 </body>
 </html>

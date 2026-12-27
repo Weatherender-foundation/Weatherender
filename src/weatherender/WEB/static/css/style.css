@@ -125,7 +125,8 @@ button {
     font-size: 0.78rem;
 }
 
-.unit-toggle {
+.unit-toggle,
+.language-toggle {
     min-width: 88px;
     padding: 10px 16px;
     border: 1px solid var(--line);
@@ -137,7 +138,12 @@ button {
     transition: background 160ms ease, border-color 160ms ease;
 }
 
-.unit-toggle:hover {
+.language-toggle {
+    min-width: 104px;
+}
+
+.unit-toggle:hover,
+.language-toggle:hover {
     border-color: rgba(168, 218, 220, 0.52);
     background: rgba(168, 218, 220, 0.14);
 }
@@ -781,7 +787,13 @@ tbody tr:hover {
 
     .masthead-actions {
         width: 100%;
-        justify-content: space-between;
+        flex-wrap: wrap;
+        justify-content: flex-start;
+        gap: 10px;
+    }
+
+    .data-time {
+        flex-basis: 100%;
     }
 
     .dashboard {

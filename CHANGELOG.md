@@ -2,6 +2,17 @@
 
 All notable changes to **Weatherender** (formerly *Weather*), organized by date and grouped by theme. Reconstructed directly from `git log`.
 
+## 2026-12-27 — Language toggle
+
+- Add an English/Russian toggle to the masthead that translates the dashboard,
+  chart captions, unit controls, weather conditions, and snow statuses.
+- Persist the selected language in `localStorage`, update the document `lang`
+  attribute, and re-render unit controls and charts when the language changes.
+- Translate favorite city labels while keeping the English city names used for
+  weather searches.
+- Refine the Russian copy for weather terms, conditions, snow statuses, and
+  developer-facing actions so it reads naturally to native speakers.
+
 ## 2026-12-15 — Frontend refactor
 
 - Rebuild the Flask weather dashboard with an Ocean Depths visual system,

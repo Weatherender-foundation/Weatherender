@@ -1,4 +1,5 @@
 document.addEventListener('DOMContentLoaded', function () {
+    const i18n = window.weatherenderI18n;
     const toggleButton = document.getElementById('unit-toggle');
     const cityInput = document.getElementById('city-search');
     const searchForm = cityInput ? cityInput.closest('form') : null;
@@ -41,18 +42,19 @@ document.addEventListener('DOMContentLoaded', function () {
         const labels = (svg.dataset.labels || '').split(',');
         svg.replaceChildren();
 
-        let unit = 'millimeters per day';
-        let caption = `Three-day precipitation forecast in ${unit}`;
+        let captionKey = 'charts.precipitation';
         if (kind === 'temperature') {
-            unit = isMetric ? 'degrees Celsius' : 'degrees Fahrenheit';
-            caption = `Hourly temperature forecast in ${unit}`;
+            captionKey = isMetric
+                ? 'charts.temperature.metric'
+                : 'charts.temperature.imperial';
         } else if (kind === 'pressure') {
-            unit = isMetric ? 'hectopascals' : 'millimeters of mercury';
-            caption = `Hourly pressure forecast in ${unit}`;
+            captionKey = isMetric
+                ? 'charts.pressure.metric'
+                : 'charts.pressure.imperial';
         } else if (kind === 'humidity') {
-            unit = 'percent';
-            caption = `Hourly humidity forecast in ${unit}`;
+            captionKey = 'charts.humidity';
         }
+        const caption = i18n.t(captionKey);
         svg.setAttribute('aria-label', caption);
         svg.appendChild(createSvgElement('title', {}, caption));
 
@@ -70,7 +72,7 @@ document.addEventListener('DOMContentLoaded', function () {
                 x: width / 2,
                 y: height / 2,
                 'text-anchor': 'middle'
-            }, 'Forecast data unavailable'));
+            }, i18n.t('charts.unavailable')));
             return;
         }
 
@@ -205,12 +207,18 @@ document.addEventListener('DOMContentLoaded', function () {
 
         if (toggleButton) {
             const unit = isMetric ? 'metric' : 'imperial';
-            toggleButton.textContent = isMetric ? 'Metric' : 'Imperial';
+            toggleButton.textContent = i18n.t(
+                isMetric ? 'unitToggle.metric' : 'unitToggle.imperial'
+            );
             toggleButton.dataset.unit = unit;
             toggleButton.setAttribute('aria-pressed', String(!isMetric));
             toggleButton.setAttribute(
                 'aria-label',
-                isMetric ? 'Switch to imperial units' : 'Switch to metric units'
+                i18n.t(
+                    isMetric
+                        ? 'unitToggle.switchToImperial'
+                        : 'unitToggle.switchToMetric'
+                )
             );
             document.documentElement.dataset.unit = unit;
         }
@@ -232,6 +240,8 @@ document.addEventListener('DOMContentLoaded', function () {
             renderUnits();
         });
     }
+
+    document.addEventListener('weatherender:languagechange', renderUnits);
 
     renderUnits();
 });
