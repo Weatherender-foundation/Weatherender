@@ -22,6 +22,21 @@ class TestRoutes:
         )[0]
         assert 'class="weatherender-avatar"' not in actions
 
+    def test_template_has_language_toggle_and_translations(self):
+        template_path = (
+            Path(__file__).parents[1] / "src/weatherender/WEB/templates/index.html"
+        )
+        template = template_path.read_text(encoding="utf-8")
+
+        assert 'id="language-toggle"' in template
+        assert 'class="language-toggle"' in template
+        assert 'aria-label="Switch to Russian"' in template
+        assert 'data-language="en"' in template
+        assert 'data-i18n="search.heading"' in template
+        assert 'data-i18n-aria-label="favorites.ariaLabel"' in template
+        assert 'data-i18n-placeholder="search.placeholder"' in template
+        assert template.index("js/i18n.js") < template.index("js/units.js")
+
     def test_dashboard_weather_panels_stretch_to_shared_height(self):
         stylesheet_path = (
             Path(__file__).parents[1] / "src/weatherender/WEB/static/css/style.css"
@@ -84,11 +99,14 @@ class TestRoutes:
         assert b'aria-live="polite"' in response.data
         assert b'class="forecast-grid"' in response.data
         assert b"images/weatherender-avatar.png" in response.data
-        assert b"<dt>Feels like</dt>" in response.data
-        assert b"<dt>Wind</dt>" in response.data
-        assert b"<dt>Visibility</dt>" in response.data
-        assert b"<dt>Snow</dt>" not in response.data
-        assert b'<h2 id="favorites-heading">Favorite cities</h2>' in response.data
+        assert b'<dt data-i18n="current.feelsLike">Feels like</dt>' in response.data
+        assert b'<dt data-i18n="current.wind">Wind</dt>' in response.data
+        assert b'<dt data-i18n="current.visibility">Visibility</dt>' in response.data
+        assert b'data-i18n="day.snow"' not in response.data
+        assert (
+            b'<h2 id="favorites-heading" data-i18n="favorites.heading">'
+            b"Favorite cities</h2>" in response.data
+        )
         search_panel = response.data.split(b'<section class="search-panel"', 1)[
             1
         ].split(b"</section>", 1)[0]
@@ -107,7 +125,10 @@ class TestRoutes:
             current_panel.index(b'data-city="' + city + b'"') for city in cities
         ]
         assert city_positions == sorted(city_positions)
-        assert b'<h2 id="trends-heading">Trends</h2>' in response.data
+        assert (
+            b'<h2 id="trends-heading" data-i18n="trends.heading">Trends</h2>'
+            in response.data
+        )
         for trend in (b"temperature", b"pressure", b"precipitation", b"humidity"):
             assert b'data-trend="' + trend + b'"' in response.data
         assert b'data-values="760,760"' in response.data
