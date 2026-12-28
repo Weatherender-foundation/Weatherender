@@ -13,7 +13,7 @@ coverage.xml
 coverage/
 weatherender.egg-info
 
-# Python compilier
+# Python compiler
 __pycache__/
 *.pyc
 .pytest_cache/
@@ -39,5 +39,5 @@ local.properties
 **/.kotlin/
 **/gradle-daemon-jvm.properties
 
-# Ixclude
+# Exclude
 !.aider.conf.yml
