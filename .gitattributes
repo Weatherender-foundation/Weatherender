@@ -15,3 +15,4 @@
 *.woff binary
 *.woff2 binary
 *.gz binary
+graphify-out/graph.json merge=graphify

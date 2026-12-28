@@ -36,6 +36,26 @@ task crosses phases, but do not invoke a skill that does not apply.
 Spec-Kit skills are optional. Use them only when the user explicitly asks for
 that workflow. They are never a mandatory gate for normal work.
 
+## Graphify-First Code Exploration
+
+**Mandatory:** Before reading repository files to investigate or change code,
+inspect the knowledge graph in `graphify-out/`. This rule overrides direct
+file-reading shortcuts.
+
+1. Read `graphify-out/GRAPH_REPORT.md` for architecture context and query the
+   graph for the specific question using `graphify query`, `graphify path`, or
+   `graphify explain`. Inspect `graphify-out/graph.json` when a direct
+   structural lookup is needed.
+2. Read repository files only when the graph does not answer the question, the
+   result is unclear, or exact file contents are required for the change. Read
+   only the specific files needed and do not scan files speculatively.
+3. If `graphify-out/` is missing or stale, run `graphify update .` before
+   falling back to direct file reads. Setup and artifact details are in
+   `README.md`.
+
+Always use the graph first, then read files only to resolve gaps, verify
+details, or make the requested change.
+
 ## Core Operating Rules
 
 - Surface assumptions before implementing non-trivial work. If requirements,
@@ -49,9 +69,11 @@ that workflow. They are never a mandatory gate for normal work.
   abstractions and unnecessary dependencies.
 - Keep changes surgical. Touch only the requested files and directly related
   documentation or tests.
-- Inspect relevant code, tests, configuration, and documentation before
-  editing. Follow existing architecture and conventions; do not assume a
-  structure that is not present.
+- Inspect the repository knowledge graph first as required by
+  "Graphify-First Code Exploration", then read only the relevant code, tests,
+  configuration, and documentation needed to fill gaps before editing. Follow
+  existing architecture and conventions; do not assume a structure that is not
+  present.
 - Preserve existing behavior unless the requested change explicitly changes it.
 - Verify every change with focused tests and the relevant quality checks.
 - Do not claim a check passed unless it was actually run.
@@ -59,7 +81,9 @@ that workflow. They are never a mandatory gate for normal work.
 ## Implementation Workflow
 
 1. Understand the requested behavior and identify affected modules.
-2. Read the relevant implementation, tests, and documentation.
+2. Query `graphify-out/` and the knowledge graph first. Read the relevant
+   implementation, tests, and documentation only when the graph is insufficient
+   or unclear.
 3. State assumptions only when they materially affect the solution.
 4. Add or update a failing test before changing behavior when the change is
    testable.

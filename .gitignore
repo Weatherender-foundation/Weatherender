@@ -32,6 +32,7 @@ Thumbs.db
 .aider*
 .specify/
 local.properties
+graphify-out/*
 
 # Gradle cache & generated files
 **/build/
@@ -40,4 +41,5 @@ local.properties
 **/gradle-daemon-jvm.properties
 
 # Exclude
-!.aider.conf.yml
+!graphify-out/GRAPH_REPORT.md
+!graphify-out/graph.json
