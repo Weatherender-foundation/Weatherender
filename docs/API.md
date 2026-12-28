@@ -40,13 +40,13 @@ On Render there is a single `$PORT`; it behaves like `:8001`.
 
 High-performance asynchronous endpoint powered by **FastAPI**, **Pydantic v2**, and `httpx`. Implemented in `src/weatherender/API/main.py`.
 
-**Query parameters**
+#### Query parameters
 
 | Param | Type | Required | Notes |
 | --- | --- | --- | --- |
 | `city` | string | yes | 1–100 characters, validated via Pydantic v2 (`Annotated[WeatherQueryParams, Query()]`). Strips whitespace and rejects blank/whitespace-only input. |
 
-**Example**
+#### Example
 
 ```bash
 curl "https://weather-7icc.onrender.com/api/v2/weather?city=Berlin"
@@ -60,7 +60,7 @@ curl "http://localhost:8001/api/v2/weather?city=Berlin"
 
 This will **not** work on `:5001`.
 
-**Responses**
+#### Responses
 
 | Status | Meaning |
 | --- | --- |
@@ -120,13 +120,13 @@ Async readiness probe used to verify database connectivity for FastAPI routes vi
 
 Returns current conditions and a 3-day forecast for a given city via the legacy synchronous **Flask** pipeline (`src/weatherender/WEB/api_routes.py`).
 
-**Query parameters**
+#### Query parameters
 
 | Param | Type | Required | Notes |
 | --- | --- | --- | --- |
 | `city` | string | yes | 1–100 characters, validated via a Marshmallow schema |
 
-**Example**
+#### Example
 
 ```bash
 curl "https://weather-7icc.onrender.com/api/weather?city=Berlin"
@@ -139,7 +139,7 @@ curl "http://localhost:5001/api/weather?city=Berlin"
 curl "http://localhost:8001/api/weather?city=Berlin"
 ```
 
-**Responses**
+#### Responses
 
 | Status | Meaning |
 | --- | --- |
