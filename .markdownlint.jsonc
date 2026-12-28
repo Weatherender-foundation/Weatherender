@@ -6,6 +6,7 @@
   "MD024": { "siblings_only": true },     // Allow duplicate headings under different parent sections
   "MD025": { "front_matter_title": "" },    // Allow only a single top-level H1 heading per document
   "MD041": false,                         // Do not require H1 on the first line (useful for GitHub Wiki)
+  "MD051": false,                        // Disable the requirement for url headings for graphify
 
   // Lists & Indentation
   "MD004": { "style": "dash" },           // Enforce dash (-) as the unordered list marker
