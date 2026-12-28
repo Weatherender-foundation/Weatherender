@@ -1,0 +1,17 @@
+# Normalize text files to LF in the repository and working tree
+* text=auto eol=lf
+
+# Shell scripts must keep LF line endings
+*.sh text eol=lf
+
+# Binary assets
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.pdf binary
+*.ttf binary
+*.otf binary
+*.woff binary
+*.woff2 binary
+*.gz binary
