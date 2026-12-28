@@ -2,6 +2,11 @@
 
 All notable changes to **Weatherender** (formerly *Weather*), organized by date and grouped by theme. Reconstructed directly from `git log`.
 
+## 2026-12-28 — Line-ending and binary file rules
+
+- Add `.gitattributes` to normalize text files to LF and mark binary assets
+  (images, fonts, PDFs, gzip archives) as non-text.
+
 ## 2026-12-27 — Language toggle
 
 - Add an English/Russian toggle to the masthead that translates the dashboard,
