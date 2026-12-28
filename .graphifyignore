@@ -1,0 +1,32 @@
+# Folders of Virtual Python
+dist/
+build/
+*.egg-info/
+coverage.xml
+coverage/
+weatherender.egg-info
+
+# Python compiler
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Cache
+.coverage
+.mypy_cache/
+.ruff_cache/
+
+# System files
+.DS_Store
+Thumbs.db
+.vscode/
+*.iml/
+**/.idea/
+.aider*
+local.properties
+
+# Gradle cache & generated files
+**/build/
+**/.gradle/
+**/.kotlin/
+**/gradle-daemon-jvm.properties

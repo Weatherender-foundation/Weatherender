@@ -2,6 +2,11 @@
 
 All notable changes to **Weatherender** (formerly *Weather*), organized by date and grouped by theme. Reconstructed directly from `git log`.
 
+## 2026-12-28 — Graphify repository map documentation
+
+- Add a Graphify setup, update, and git-hook section to `README.md`.
+- Add a mandatory Graphify-first code exploration rule to `AGENTS.md`.
+
 ## 2026-12-28 — Line-ending and binary file rules
 
 - Add `.gitattributes` to normalize text files to LF and mark binary assets

@@ -53,6 +53,7 @@ Stack in production: Render (app) + Supabase (PostgreSQL) + Upstash (Redis).
 - [Performance Testing](#performance-testing)
 - [Documentation](#documentation)
 - [Running Tests](#running-tests)
+- [Repository Map with Graphify](#repository-map-with-graphify)
 - [Engineering Standards \& Git Flow](#engineering-standards--git-flow)
 - [Roadmap \& Future Enhancements](#roadmap--future-enhancements)
 - [Project Structure \& Architecture](#project-structure--architecture)
@@ -293,6 +294,39 @@ docker compose run --rm --user "$(id -u):$(id -g)" -v "$PWD":/app cli pytest tes
 ```
 
 Note: `test_cache.py` mocks the Redis client directly and does not require a running Redis instance.
+
+## Repository Map with Graphify
+
+The repository uses [Graphify](https://github.com/safishamsi/graphify) to build a knowledge graph of the codebase for tracing modules, dependencies, and architecture.
+
+### Initial Setup
+
+Install Graphify and register the OpenCode integration:
+
+```bash
+pipx install graphifyy
+graphify install --platform opencode
+```
+
+### Updating the Graph
+
+Refresh the knowledge graph after code changes:
+
+```bash
+graphify update .
+```
+
+The current artifacts are written to `graphify-out/GRAPH_REPORT.md` (architecture report) and `graphify-out/graph.json` (raw graph data). The interactive view is available in `graphify-out/graph.html`.
+
+### Automatic Updates with Git Hooks
+
+Install the post-commit hook to update the graph automatically after each commit:
+
+```bash
+graphify hook install
+```
+
+The hook re-extracts changed code files and rebuilds `GRAPH_REPORT.md` and `graph.json`. Documentation and image changes still require a manual `graphify update .` run.
 
 ## Engineering Standards & Git Flow
 
