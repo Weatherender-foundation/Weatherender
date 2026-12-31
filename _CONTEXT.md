@@ -16,6 +16,8 @@ Branch: `feature/go-api-v3`
 
 ## Goal
 
+Rewrite the entire Python API in Go including all business and internal logic without removing the Python code.
+
 Build API v3 as a Go service with Gin and pgx, inside the existing repository and alongside the Python v1/v2 stack. Start with a working vertical slice, then add Redis, PostgreSQL, rate limiting, and other features. The default HTTP port is `8003`.
 
 ## Current state
