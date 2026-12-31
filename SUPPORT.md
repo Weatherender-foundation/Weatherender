@@ -10,6 +10,7 @@ Need help with **Weatherender**?
    - [API Reference](docs/API.md)
    - [Deployment](docs/DEPLOYMENT.md)
    - [Performance testing](docs/PERFORMANCE.md)
+   - [Accessibility](ACCESSIBILITY.md)
 
 2. **GitHub Issues**
    - Bug reports → open an issue

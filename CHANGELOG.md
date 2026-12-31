@@ -2,8 +2,11 @@
 
 All notable changes to **Weatherender** (formerly *Weather*), organized by date and grouped by theme. Reconstructed directly from `git log`.
 
-## 2026-12-31 — Go API v3 configuration
+## 2026-12-31 — Accessibility documentation
 
+- Add a project-specific `ACCESSIBILITY.md` covering the web interface, CLI,
+  API documentation, testing, reporting, and contribution guidance.
+- Link the accessibility policy from `README.md` and `SUPPORT.md`.
 - Add the `internal/config` package for the Go API v3 service. It reads
   `GO_REST_PORT`, `LOG_LEVEL`, and all five HTTP timeouts from the environment,
   applies defaults, and validates durations and log level at startup.

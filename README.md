@@ -250,6 +250,7 @@ k6 run load_tests/spike.js
 |---|---|
 | [Architecture](docs/ARCHITECTURE.md) | Component responsibilities, request/data flow, i... |
 | [API Reference](docs/API.md) | Full API reference (endpoints, params, errors, rate limi... |
+| [Accessibility](ACCESSIBILITY.md) | Accessibility goals and testing guidance |
 | [Deployment](docs/DEPLOYMENT.md) | Production setup on Render + Supabase + Upstash |
 | [Performance](docs/PERFORMANCE.md) | k6 load-testing methodology and results |
 | [SSCI](docs/SSCI.md) | Snow Surface Condition Index algorithm |
