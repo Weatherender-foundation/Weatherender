@@ -23,7 +23,7 @@ func setEnv(t *testing.T, env map[string]string) {
 	}
 }
 
-func defaults() config.Config {
+func testDefaults() config.Config {
 	return config.Config{
 		HTTP: config.HTTPConfig{
 			Addr:              ":8003",
@@ -39,20 +39,28 @@ func defaults() config.Config {
 
 func TestLoadDefaults(t *testing.T) {
 	setEnv(t, nil)
-
 	got, err := config.Load()
 	if err != nil {
-		t.Fatalf("Load() error = %v", err)
+		t.Fatalf("failed to load config: %v", err)
 	}
-
-	if want := defaults(); got != want {
+	want := testDefaults()
+	if got != want {
 		t.Errorf("Load() = %+v, want %+v", got, want)
 	}
 }
 
 func TestLoadFromEnv(t *testing.T) {
-	debugConfig := defaults()
+	debugConfig := testDefaults()
 	debugConfig.LogLevel = slog.LevelDebug
+
+	warnConfig := testDefaults()
+	warnConfig.LogLevel = slog.LevelWarn
+
+	errorConfig := testDefaults()
+	errorConfig.LogLevel = slog.LevelError
+
+	trimmedPortConfig := testDefaults()
+	trimmedPortConfig.HTTP.Addr = "127.0.0.1:9000"
 
 	tests := []struct {
 		name string
@@ -85,22 +93,41 @@ func TestLoadFromEnv(t *testing.T) {
 		{
 			name: "uppercase log level",
 			env:  map[string]string{"LOG_LEVEL": "INFO"},
-			want: defaults(),
+			want: testDefaults(),
 		},
 		{
 			name: "trimmed log level",
 			env:  map[string]string{"LOG_LEVEL": "  Debug  "},
 			want: debugConfig,
 		},
+		{
+			name: "warn log level",
+			env:  map[string]string{"LOG_LEVEL": "warn"},
+			want: warnConfig,
+		},
+		{
+			name: "error log level",
+			env:  map[string]string{"LOG_LEVEL": "error"},
+			want: errorConfig,
+		},
+		{
+			name: "trimmed port",
+			env:  map[string]string{"GO_REST_PORT": " 127.0.0.1:9000 "},
+			want: trimmedPortConfig,
+		},
+		{
+			name: "blank port uses default",
+			env:  map[string]string{"GO_REST_PORT": "   "},
+			want: testDefaults(),
+		},
 	}
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			setEnv(t, tt.env)
-
 			got, err := config.Load()
 			if err != nil {
-				t.Fatalf("Load() error = %v", err)
+				t.Fatalf("failed to load config: %v", err)
 			}
 			if got != tt.want {
 				t.Errorf("Load() = %+v, want %+v", got, tt.want)
@@ -120,8 +147,8 @@ func TestLoadRejectsInvalidTimeout(t *testing.T) {
 		for _, raw := range []string{"10", "0s", "-1s"} {
 			t.Run(name+"/"+raw, func(t *testing.T) {
 				setEnv(t, map[string]string{name: raw})
-
-				if _, err := config.Load(); err == nil {
+				_, err := config.Load()
+				if err == nil {
 					t.Fatal("Load() error = nil, want error")
 				}
 			})
@@ -130,9 +157,9 @@ func TestLoadRejectsInvalidTimeout(t *testing.T) {
 }
 
 func TestLoadRejectsUnknownLogLevel(t *testing.T) {
-	setEnv(t, map[string]string{"LOG_LEVEL": "verbose"})
-
-	if _, err := config.Load(); err == nil {
-		t.Fatal("Load() error = nil, want error")
+	setEnv(t, map[string]string{"LOG_LEVEL": "WRONGLEVEL"})
+	_, err := config.Load()
+	if err == nil {
+		t.Fatalf("Load() error = nil, want error")
 	}
 }
