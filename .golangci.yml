@@ -1,0 +1,94 @@
+version: "2"
+
+run:
+  timeout: 5m
+  tests: true
+
+linters:
+  default: none
+  enable:
+    # --- Core & Bug Prevention ---
+    - errcheck      # never ignore returned errors
+    - govet         # standard Go static analysis (including shadow)
+    - ineffassign   # detect useless assignments
+    - staticcheck   # deep static analysis & style checks
+    - unused        # find dead code
+
+    # --- Error Handling & Safety ---
+    - errorlint     # enforce errors.Is, errors.As and %w wrapping
+    - errname       # enforce ErrFoo / FooError naming
+    - bodyclose     # ensure HTTP response bodies are closed
+    - noctx         # enforce context.Context in HTTP requests
+    - sqlclosecheck # ensure sql.Rows and sql.Stmt are closed
+    - rowserrcheck  # ensure sql.Rows.Err() is checked
+    - nilerr        # catch returning nil when err != nil
+    - gosec         # security checks (SQLi, weak crypto, etc.)
+
+    # --- Concurrency & Performance ---
+    - copyloopvar   # catch loop variable capture bugs
+    - perfsprint    # replace slow fmt.Sprintf with faster alternatives
+    - prealloc      # suggest slice preallocation where beneficial
+    - gocritic      # idiomatic Go, performance & style
+
+    # --- Code Quality & Readability (Uber / Google) ---
+    - revive           # fast, configurable style linter
+    - gochecknoglobals # disallow mutable global state (Uber)
+    - gochecknoinits   # disallow init() functions (Uber)
+    - misspell         # fix typos in comments and strings
+    - unconvert        # remove unnecessary type conversions
+    - unparam          # detect unused function parameters
+    - nakedret         # disallow naked returns
+    - nestif           # prevent deep if-else nesting (Google)
+    - godot            # require periods at the end of comments (Google)
+    - nolintlint       # require explanations for //nolint directives
+
+  settings:
+    govet:
+      enable:
+        - shadow # disallow variable shadowing
+
+    nakedret:
+      max-func-lines: 0 # forbid naked returns completely
+
+    nestif:
+      min-complexity: 5 # keep functions flat with early returns
+
+    gocritic:
+      enabled-tags:
+        - diagnostic
+        - style
+        - performance
+
+    revive:
+      rules:
+        - name: var-naming          # enforce userID instead of userId
+        - name: receiver-naming     # consistent receiver names
+        - name: error-return        # error must be last return value
+        - name: error-strings       # lowercase error messages without punctuation
+        - name: indent-error-flow   # avoid else after return
+        - name: early-return        # simplify conditions via early exit
+        - name: context-as-argument # context.Context must be first arg
+        - name: context-keys-type   # disallow primitive types as context keys
+        - name: exported            # require doc comments on exported symbols
+        - name: superfluous-else    # remove redundant else blocks
+        - name: unused-parameter    # flag unused parameters
+
+    nolintlint:
+      require-explanation: true # force //nolint:linter // reason
+      require-specific: true    # forbid bare //nolint without linter name
+
+  exclusions:
+    rules:
+      # Relax rules for test files (standard industry practice)
+      - path: _test\.go
+        linters:
+          - gochecknoglobals
+          - errcheck
+          - gosec
+          - noctx
+          - bodyclose
+
+formatters:
+  enable:
+    - gofumpt # stricter superset of gofmt (industry standard)
+    - gci     # deterministic import ordering
