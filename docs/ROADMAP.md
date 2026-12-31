@@ -31,6 +31,9 @@ Status legend:
 
 ## Planned
 
+- [ ] **API/V3 REST API with GIN and PGX**
+  Rewrite the API in Go (Gin framework) with PostgreSQL access via PGX. This will improve performance and reduce memory usage with full testing coverage and CI/CD pipelines.
+
 - [ ] **Dynamic Radar Maps**
   Interactive precipitation radar and weather maps (Leaflet / GIS) to visualize snow and rain fronts for ski resorts.
 
@@ -39,9 +42,6 @@ Status legend:
 
 - [ ] **Improved SSCI**
   More granular statuses, historical trend analysis, and optional resort-specific calibration.
-
-- [ ] **CLI enhancements**
-  Better report formatting, export to JSON/CSV, and optional Telegram/Email delivery of forecasts.
 
 ---
 

@@ -342,6 +342,8 @@ This repository strictly adheres to professional enterprise software development
 
 The next major architectural evolution of **Weatherender** is fully planned:
 
+- [ ] **API/V3 REST API with GIN and PGX**
+  Rewrite the API in Go (Gin framework) with PostgreSQL access via PGX. This will improve performance and reduce memory usage with full testing coverage and CI/CD pipelines.
 - [ ] **Dynamic Radar Maps:** Integrate interactive precipitation radar and dynamic weather maps using GIS/Leaflet tools to visualize snow and rain fronts
 - [x] **Asynchronous API v2 (FastAPI Integration):** High-performance `api/v2` microservice using **FastAPI** (`asyncio`, `asyncpg`, `httpx`, `Pydantic v2`) mounted alongside Flask via `WSGIMiddleware`
 - [x] **Python package & GHCR image:** Installable `weatherender` on PyPI and published API image on GitHub Container Registry

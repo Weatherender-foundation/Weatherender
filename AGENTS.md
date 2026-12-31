@@ -146,6 +146,52 @@ Read-only inspection, focused questions, and test design are always allowed.
 - Reuse canonical helpers before adding a new abstraction.
 - Do not place feature-specific logic in shared modules.
 
+## Go and Architecture
+
+**Mandatory:** Every Go file, package, type, and function must meet the highest
+Go standards. If a change cannot meet these rules, stop and explain why before
+writing code.
+
+Reference: [Uber Go Style Guide](https://github.com/uber-go/guide/blob/master/style.md)
+and [Effective Go](https://go.dev/doc/effective_go).
+
+- **Layout:** executables in `cmd/<name>/main.go` with a thin `main` that calls
+  `run(ctx) error`; all other code in `internal/`. One package per directory,
+  short lowercase names. No `util`, `common`, `helpers`, or `misc` packages.
+  Absolute module imports only; no import cycles.
+- **Interfaces:** define at the consumer, one to three methods, named after
+  behavior (`Store`, `Fetcher`, `Clock`). Accept interfaces, return concrete
+  structs. Do not define an interface until a second implementation or test fake
+  exists. Do not export identifiers used only inside the package.
+- **Types:** structs for config and options; pass by pointer only when mutating
+  or large. Make zero values useful. Use typed constants and custom types for
+  domain identifiers, states, units, and modes instead of bare strings.
+- **Errors:** return errors, do not panic. Wrap with
+  `fmt.Errorf("...: %w", err)` and preserve the chain for `errors.Is` and
+  `errors.As`. Use sentinel or typed errors for conditions callers branch on;
+  never compare error strings. Handle every error; no `_ =` without a comment.
+  Do not log and return the same error. Use `errors.Join` for multiple failures.
+- **Concurrency:** every goroutine has an owner and a stop condition. Pass
+  `context.Context` as the first parameter of any I/O or blocking function;
+  never store it in a struct. Respect cancellation and deadlines. Guard shared
+  state with a mutex or confine it to one goroutine. Run tests with `-race`.
+- **Resources:** `defer Close()` right after the error check; check `Close`
+  errors when they can fail. Set timeouts on HTTP clients and servers; never use
+  `http.DefaultClient` or `http.DefaultTransport` in production. Implement
+  graceful shutdown: catch signals, cancel the root context, wait with a
+  bounded timeout.
+- **Quality:** `gofmt`/`goimports` clean. Short functions, early returns, no
+  deep nesting. No `init()` logic and no package-level mutable state. Avoid
+  `interface{}`/`any` where a concrete type or generic works. Prefer the
+  standard library. Doc comments on every exported identifier, starting with
+  its name. Use `log/slog` with key-value fields, not `fmt.Println`. Never
+  hardcode secrets; load config from environment or flags and validate at
+  startup. Validate all external input at system boundaries.
+- **Tests:** table-driven with `t.Run`, named after behavior. Use `t.Helper()`,
+  `t.Cleanup()`, and `t.Parallel()` where safe. Test observable behavior through
+  exported APIs. Use `httptest`; no real network calls in unit tests. Run
+  `go test -race ./...` before considering a Go change complete.
+
 ## Frontend and Visual Work
 
 **Mandatory Skill Usage:** Always read and follow the relevant `SKILL.md` files in `.agents/skills/` before starting any frontend, UI, visual, or browser-related task:
@@ -255,6 +301,14 @@ For the full Docker-based test setup, use the repository's documented command:
 docker compose run --rm --user "$(id -u):$(id -g)" \
   -v "$PWD":/app cli pytest tests/ --cov=. --cov-report=xml \
   --asyncio-mode=auto
+```
+
+For Go changes:
+
+```bash
+gofmt -l .
+go vet ./...
+go test -race ./...
 ```
 
 For Markdown changes:

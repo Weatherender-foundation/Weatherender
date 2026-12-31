@@ -2,6 +2,13 @@
 
 All notable changes to **Weatherender** (formerly *Weather*), organized by date and grouped by theme. Reconstructed directly from `git log`.
 
+## 2026-12-31 — Go coding standards
+
+- Add a mandatory Go section to `AGENTS.md` covering package layout, interfaces,
+  error handling, concurrency, resource management, code quality, and tests.
+- Add Go verification commands (`gofmt`, `go vet`, `go test -race`) to the
+  verification section.
+
 ## 2026-12-28 — Graphify repository map documentation
 
 - Add a Graphify setup, update, and git-hook section to `README.md`.
