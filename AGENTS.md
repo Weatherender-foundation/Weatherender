@@ -265,6 +265,15 @@ Good: "Projects running in production."
   in clear, concise, natural English.
 - Record every repository change in the root `CHANGELOG.md` under the appropriate
   dated section. Do not add an entry when the session made no repository change.
+- When several repository changes belong to the same work session or share the
+  same date and theme, merge them into one dated section instead of creating
+  separate headings.
+- Invent one concise shared heading that summarizes the complete work. Base the
+  heading on the common theme, not a single filename or final edit. For example,
+  merge Go configuration, Go standards, and Go badges under a heading such as
+  `Go API v3 setup and project documentation`.
+- When merging entries, combine all related bullets under the shared heading.
+  Do not omit unrelated work or repeat only the latest file that changed.
 - Keep changelog entries concise, accurate, and consistent with the existing
   format.
 - For Markdown changes, follow `.markdownlint.jsonc`. Run

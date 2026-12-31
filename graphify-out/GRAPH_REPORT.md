@@ -2,20 +2,20 @@
 
 ## Corpus Check
 
-- 149 files · ~109,263 words
+- 149 files · ~109,410 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 75 file(s) not represented in the graph (top: .ttf 54, (none) 12, .ini 3)
 - WARNING: 75 of 258 files seen (29%) have no supported extractor and are missing from this graph entirely. It may look complete while representing only part of the codebase.
 
 ## Summary
 
-- 1612 nodes · 2254 edges · 121 communities (96 shown, 25 thin omitted)
-- Extraction: 94% EXTRACTED · 6% INFERRED · 0% AMBIGUOUS · INFERRED: 146 edges (avg confidence: 0.92)
+- 1611 nodes · 2253 edges · 127 communities (100 shown, 27 thin omitted)
+- Extraction: 94% EXTRACTED · 6% INFERRED · 0% AMBIGUOUS · INFERRED: 145 edges (avg confidence: 0.92)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
 
-- Built from commit: `68c99976`
+- Built from commit: `c3692cff`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -48,7 +48,7 @@
 - Agent Instructions
 - CLI/main.py
 - attributes
-- get_weather_v2
+- AsyncSessionLocal
 - Config
 - TestApiRoutes
 - weatherender/__init__.py
@@ -64,7 +64,7 @@
 - body
 - post_mortem.yml
 - determine_bg_class
-- CONTRIBUTING.md
+- PULL_REQUEST_TEMPLATE.md
 - print_startup_banner
 - Deployment Guide
 - Specification Quality Checklist: Android Weather Widgets
@@ -80,7 +80,7 @@
 - hooks
 - Real Web Visual Effects (from `style.css`)
 - User Scenarios & Testing
-- with_server.py
+- Performance Testing
 - i18n.js
 - renderChart
 - speckit-checklist/SKILL.md
@@ -90,7 +90,7 @@
 - Frontend Design
 - speckit-clarify/SKILL.md
 - speckit-implement/SKILL.md
-- get_apispec
+- WeatherRequest
 - Contributor Covenant Code of Conduct
 - Frequently Asked Questions
 - Phase 2: Foundational Data Layer
@@ -131,48 +131,54 @@
 - check_limit.sh
 - github.com/Weatherender-foundation/Weatherender
 - weatherender
+- TestDBClear
+- Async API v2 Testing — A Counter-Intuitive Result (Historical, pre-rate-limiting methodology)
+- Production / Demo
+- favicon
+- get_weather_v2
+- Authors
 
 ## God Nodes (most connected - your core abstractions)
 
-1. `Changelog` - 59 edges
+1. `Changelog` - 58 edges
 2. `WeatherRequest` - 33 edges
 3. `TestRoutes` - 33 edges
 4. `Config` - 25 edges
 5. `TestGetWeather` - 24 edges
-6. `get_snow_state()` - 19 edges
-7. `Code Review and Quality` - 19 edges
-8. `Weatherender` - 19 edges
-9. `AsyncCacheService` - 18 edges
+6. `Weatherender` - 19 edges
+7. `get_snow_state()` - 19 edges
+8. `Code Review and Quality` - 19 edges
+9. `WeatherService` - 18 edges
 10. `CityRequestSchema` - 18 edges
 
 ## Surprising Connections (you probably didn't know these)
 
-- `Response Schema (`200 OK`)` --references--> `WeatherResponseV2`  [INFERRED]
-  docs/API.md → src/weatherender/API/pydantic_schemas.py
-- `2.1 API DTOs (`data/api/WeatherApiDto.kt`)` --references--> `WeatherResponseV2`  [INFERRED]
-  specs/001-android-weather-widgets/plan.md → src/weatherender/API/pydantic_schemas.py
-- `Deliverables Checklist` --references--> `WeatherResponseV2`  [INFERRED]
-  specs/001-android-weather-widgets/plan.md → src/weatherender/API/pydantic_schemas.py
-- `2. Flask-Limiter Blueprint Registry Mismatch & Circular Dependency Resolution ([Issue #10](https://github.com/Weatherender-foundation/Weatherender/issues/10))` --references--> `get_apispec()`  [INFERRED]
-  README.md → src/weatherender/WEB/api_routes.py
+- `2026-08-10 — Redis caching` --references--> `WeatherService`  [INFERRED]
+  CHANGELOG.md → src/weatherender/services.py
 - `1. Database Pollution Mitigation & HTTP HEAD Short-Circuiting ([Issue #9](https://github.com/Weatherender-foundation/Weatherender/issues/9))` --references--> `SessionLocal()`  [INFERRED]
   README.md → src/weatherender/models.py
+- `Data & Caching Engine (`models.py`,`cache.py`,`alembic/`)` --references--> `WeatherRequest`  [INFERRED]
+  docs/ARCHITECTURE.md → src/weatherender/models.py
+- `Strategy` --references--> `WeatherRequest`  [INFERRED]
+  docs/PERFORMANCE.md → src/weatherender/models.py
+- `CLI requires DATABASE_URL even for a simple query` --references--> `WeatherRequest`  [INFERRED]
+  docs/TROUBLESHOOTING.md → src/weatherender/models.py
 
 ## Import Cycles
 
 - None detected.
 
-## Communities (121 total, 25 thin omitted)
+## Communities (127 total, 27 thin omitted)
 
 ### Community 0 - "patch"
 
-Cohesion: 0.07
-Nodes (5): CacheService, _request_weather(), TestCache, TestGetCityByIp, TestGetWeather
+Cohesion: 0.06
+Nodes (6): 2026-08-22 — New async FastAPI service (`API/`), CacheService, _request_weather(), TestCache, TestGetCityByIp, TestGetWeather
 
 ### Community 1 - "WeatherRequest"
 
-Cohesion: 0.05
-Nodes (26): 2026-08-18 — Periodic DB cleanup via APScheduler, 1. High-Level Architecture Overview, 2. Tech Stack & Infrastructure, 3. Directory & File Structure, 4. Component Responsibilities, 5. System Execution & Data Flow, 6. Infrastructure, Observability & Cloud Deployment, 7. Local vs production process model (+18 more)
+Cohesion: 0.06
+Nodes (24): 2026-08-18 — Periodic DB cleanup via APScheduler, 1. High-Level Architecture Overview, 2. Tech Stack & Infrastructure, 3. Directory & File Structure, 4. Component Responsibilities, 5. System Execution & Data Flow, 6. Infrastructure, Observability & Cloud Deployment, 7. Local vs production process model (+16 more)
 
 ### Community 2 - "services"
 
@@ -182,17 +188,17 @@ Nodes (52): build, depends_on, env_file, ports, context, dockerfile, condition, 
 ### Community 3 - "Changelog"
 
 Cohesion: 0.04
-Nodes (47): 2026-06-24 — Initial CLI prototype, 2026-06-28 – 2026-06-30 — Web interface, 2026-07-10 – 2026-07-11 — Persistence & containerization, 2026-07-20 – 2026-07-22 — Testing infrastructure & CI maturity, 2026-07-23 — Health checks & CI fixes, 2026-07-24 — JSON REST API, 2026-07-25 — Security & observability, 2026-08-01 — Documentation (+39 more)
+Nodes (46): 2026-06-24 — Initial CLI prototype, 2026-06-28 – 2026-06-30 — Web interface, 2026-07-10 – 2026-07-11 — Persistence & containerization, 2026-07-20 – 2026-07-22 — Testing infrastructure & CI maturity, 2026-07-23 — Health checks & CI fixes, 2026-07-24 — JSON REST API, 2026-07-25 — Security & observability, 2026-08-01 — Documentation (+38 more)
 
 ### Community 4 - "AsyncCacheService"
 
-Cohesion: 0.06
-Nodes (24): 2026-08-22 — New async FastAPI service (`API/`), 2026-08-24 — `API/` test suite, Async API v2 Testing — A Counter-Intuitive Result (Historical, pre-rate-limiting methodology), Baseline (sync Gunicorn workers, 4 workers), Fix 1 — Switch to gevent workers, Fix 2 — psycogreen (patch psycopg2 for gevent), Historical Summary (pre-rate-limiting methodology), Load Test (Render) — Investigating a Bottleneck (+16 more)
+Cohesion: 0.17
+Nodes (3): 2026-08-24 — `API/` test suite, AsyncCacheService, TestAsyncCacheService
 
 ### Community 5 - "TestCLI"
 
 Cohesion: 0.08
-Nodes (8): 2026-09-07 - CLI report saving & print handling, 2026-09-12 — PyPI packaging fix, lazy DB engine init & automated releases, Main, main(), print_file(), WeatherReport, TestCLI, TestConfig
+Nodes (8): is_server_ready(), main(), 2026-09-07 - CLI report saving & print handling, Main, main(), print_file(), WeatherReport, TestCLI
 
 ### Community 6 - "config.go"
 
@@ -211,13 +217,13 @@ Nodes (35): permissions, runs-on, steps, timeout-minutes, env, API_PORT, DATABAS
 
 ### Community 9 - "Weatherender"
 
-Cohesion: 0.06
-Nodes (35): 1. Database Pollution Mitigation & HTTP HEAD Short-Circuiting ([Issue #9](https://github.com/Weatherender-foundation/Weatherender/issues/9)), 1. Smoke Test (Render — verify the live deployment is alive and stable), 2. Flask-Limiter Blueprint Registry Mismatch & Circular Dependency Resolution ([Issue #10](https://github.com/Weatherender-foundation/Weatherender/issues/10)), 2. Load Test (Render — realistic traffic across all endpoints), 3. Stress Test (local — find the system's breaking point) — [running locally](#quick-start-docker), 4. Spike Test (local — validate resilience against sudden traffic bursts) — [running locally](#quick-start-docker), About the Author, Also see the [GitHub Wiki](https://github.com/Weatherender-foundation/Weatherender/wiki) (+27 more)
+Cohesion: 0.05
+Nodes (38): 2026-08-17 — API rate limiting, 1. Database Pollution Mitigation & HTTP HEAD Short-Circuiting ([Issue #9](https://github.com/Weatherender-foundation/Weatherender/issues/9)), 1. Smoke Test (Render — verify the live deployment is alive and stable), 2. Flask-Limiter Blueprint Registry Mismatch & Circular Dependency Resolution ([Issue #10](https://github.com/Weatherender-foundation/Weatherender/issues/10)), 2. Load Test (Render — realistic traffic across all endpoints), 3. Stress Test (local — find the system's breaking point) — [running locally](#quick-start-docker), 4. Spike Test (local — validate resilience against sudden traffic bursts) — [running locally](#quick-start-docker), About the Author (+30 more)
 
 ### Community 11 - "app.py"
 
 Cohesion: 0.10
-Nodes (11): 2026-08-23 — DB writes, health check, Dockerization for `API/`, SessionLocal(), WeatherService, get_snow_state(), _snow_status(), get_weather(), check_user_agent(), health_check() (+3 more)
+Nodes (11): 2026-08-23 — DB writes, health check, Dockerization for `API/`, get_engine(), SessionLocal(), WeatherService, get_snow_state(),_snow_status(), get_weather(), health_check() (+3 more)
 
 ### Community 12 - "Code Review and Quality"
 
@@ -266,8 +272,8 @@ Nodes (23): permissions, runs-on, steps, jobs, build, name, on, push (+15 more)
 
 ### Community 21 - "logging_config.py"
 
-Cohesion: 0.18
-Nodes (6): run_migrations_offline(), run_migrations_online(), JsonFormatter, setup_logging(), test_json_formatter_includes_exception_traceback(), test_json_formatter_omits_exception_when_not_present()
+Cohesion: 0.15
+Nodes (5): JsonFormatter, setup_logging(), check_user_agent(), test_json_formatter_includes_exception_traceback(), test_json_formatter_omits_exception_when_not_present()
 
 ### Community 22 - "updates"
 
@@ -276,8 +282,8 @@ Nodes (18): patterns, update-types, accumulated-patches, major-minor-updates, pa
 
 ### Community 23 - "API/main.py"
 
-Cohesion: 0.14
-Nodes (3): upgrade(), upgrade(), ProjectAttribution
+Cohesion: 0.15
+Nodes (3): Remaining Candidates for the Residual Gap, lifespan(), ProjectAttribution
 
 ### Community 24 - "Agent Instructions"
 
@@ -286,7 +292,7 @@ Nodes (17): Agent Instructions, API and Interface Design, Bad vs Good examples, 
 
 ### Community 25 - "CLI/main.py"
 
-Cohesion: 0.18
+Cohesion: 0.14
 Nodes (3): 2026-07-14 – 2026-07-19 — Test suite build-out, CityRequestSchema, TestSchemas
 
 ### Community 26 - "attributes"
@@ -294,10 +300,15 @@ Nodes (3): 2026-07-14 – 2026-07-19 — Test suite build-out, CityRequestSchema
 Cohesion: 0.11
 Nodes (17): description, label, options, placeholder, value, body, attributes, id (+9 more)
 
-### Community 27 - "get_weather_v2"
+### Community 27 - "AsyncSessionLocal"
 
-Cohesion: 0.12
-Nodes (5): AsyncSessionLocal(), get_engine(), favicon(), get_weather_v2(), health_check()
+Cohesion: 0.29
+Nodes (3): 2026-09-12 — PyPI packaging fix, lazy DB engine init & automated releases, AsyncSessionLocal(), get_engine()
+
+### Community 30 - "weatherender/__init__.py"
+
+Cohesion: 0.21
+Nodes (3): run_migrations_offline(), run_migrations_online(), Base
 
 ### Community 31 - "Execution Steps"
 
@@ -306,8 +317,8 @@ Nodes (15): 1. Initialize Convergence Context, 2. Load Artifacts (Progressive Di
 
 ### Community 32 - "Production / Demo"
 
-Cohesion: 0.12
-Nodes (15): 429 Too Many Requests, Alembic / database errors, CLI, CLI requires DATABASE_URL even for a simple query, Cold starts (30–50 s), Database paused (Supabase), `docker compose up` fails / containers exit immediately, `/health` or `/api/v2/health` returns 503 (+7 more)
+Cohesion: 0.20
+Nodes (9): Alembic / database errors, CLI, CLI requires DATABASE_URL even for a simple query, `docker compose up` fails / containers exit immediately, Local development, Redis connection refused, Report file not appearing, Still stuck? (+1 more)
 
 ### Community 33 - "attributes"
 
@@ -354,10 +365,10 @@ Nodes (13): description, label, placeholder, render, body, attributes, id, type 
 Cohesion: 0.14
 Nodes (13): description, label, placeholder, body, attributes, id, type, validations (+5 more)
 
-### Community 45 - "CONTRIBUTING.md"
+### Community 45 - "PULL_REQUEST_TEMPLATE.md"
 
-Cohesion: 0.17
-Nodes (8): Authors, Contributors, Copyright, Project author, Checklist, Related issue(s), Type of change, What & why
+Cohesion: 0.40
+Nodes (4): Checklist, Related issue(s), Type of change, What & why
 
 ### Community 46 - "print_startup_banner"
 
@@ -396,8 +407,8 @@ Nodes (10): Checklist Format (REQUIRED), Completion Report, Done When, Mandatory
 
 ### Community 53 - "conftest.py"
 
-Cohesion: 0.29
-Nodes (6): 2026-08-31 — Fixed retry decorator ordering & test isolation for rate limiter, api_client(), db_session(), fake_weather_response(), reset_cache_client(), reset_limiter()
+Cohesion: 0.16
+Nodes (8): upgrade(), upgrade(), 2026-08-31 — Fixed retry decorator ordering & test isolation for rate limiter, api_client(), db_session(), fake_weather_response(), reset_cache_client(), reset_limiter()
 
 ### Community 54 - "Snow Surface Condition Index (SSCI)"
 
@@ -433,6 +444,11 @@ Nodes (9): Atmospheric Effects & Animations, Condition-Based Backgrounds (lines 
 
 Cohesion: 0.20
 Nodes (10): Edge Cases, User Scenarios & Testing, User Story 1 - View Current Weather Widget (Priority: P1), User Story 2 - View 3-Day Forecast Widget (Priority: P1), User Story 3 - Main App Screen (Priority: P1), User Story 4 - Visual Style Parity with Web UI (Priority: P2), User Story 5 - Widget Configuration (Priority: P2), User Story 6 - Ambient Animated Background (Priority: P3, Skippable) (+2 more)
+
+### Community 61 - "Performance Testing"
+
+Cohesion: 0.17
+Nodes (12): Baseline (sync Gunicorn workers, 4 workers), Fix 1 — Switch to gevent workers, Fix 2 — psycogreen (patch psycopg2 for gevent), Historical Summary (pre-rate-limiting methodology), Load Test (Render) — Investigating a Bottleneck, Performance Testing, Rate-Limiting-Aware Re-run (Stress & Spike, v1 + v2), Running the tests (+4 more)
 
 ### Community 62 - "i18n.js"
 
@@ -478,11 +494,6 @@ Nodes (6): Completion Report, Done When, Mandatory Post-Execution Hooks, Outline
 
 Cohesion: 0.29
 Nodes (6): Completion Report, Done When, Mandatory Post-Execution Hooks, Outline, Pre-Execution Checks, User Input
-
-### Community 71 - "get_apispec"
-
-Cohesion: 0.33
-Nodes (3): 2026-08-17 — API rate limiting, get_apispec(), ping()
 
 ### Community 72 - "Contributor Covenant Code of Conduct"
 
@@ -644,27 +655,42 @@ Nodes (3): 4.1 `ui/forecast/ForecastWidget.kt`, 4.2 `ui/forecast/ForecastWidgetC
 Cohesion: 0.67
 Nodes (3): 9.1 `ui/app/components/HourlyForecastTable.kt`, 9.2 `ui/app/MainScreenViewModel` additions, Phase 9: US7 — 24-Hour Forecast Table (P3, Skippable)
 
+### Community 122 - "Async API v2 Testing — A Counter-Intuitive Result (Historical, pre-rate-limiting methodology)"
+
+Cohesion: 0.33
+Nodes (6): Async API v2 Testing — A Counter-Intuitive Result (Historical, pre-rate-limiting methodology), Load Test v2 (Render) — Initial Run, Root Cause & Fix — Async Engine Pool Starvation (Partial Fix), Smoke Test v2 (Render) — Initial Run, Spike Test v2 (Local) — Initial Run, Stress Test v2 (Local) — Initial Run
+
+### Community 123 - "Production / Demo"
+
+Cohesion: 0.33
+Nodes (6): 429 Too Many Requests, Cold starts (30–50 s), Database paused (Supabase), `/health` or `/api/v2/health` returns 503, Migrations not applied after deploy, Production / Demo
+
+### Community 126 - "Authors"
+
+Cohesion: 0.50
+Nodes (4): Authors, Contributors, Copyright, Project author
+
 ## Knowledge Gaps
 
 - __2 isolated node(s):__ `github.com/Weatherender-foundation/Weatherender`, `weatherender`
-  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 929 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
-- __25 thin communities (<3 nodes) omitted from report__ — run `graphify query` to explore isolated nodes.
+  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 928 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
+- __27 thin communities (<3 nodes) omitted from report__ — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 
 _Questions this graph is uniquely positioned to answer:_
 
 - __Why does `WeatherResponseV2` connect `WeatherResponseV2` to `Implementation Plan: Android Weather Widgets & App`, `Data Model: Android DTOs from`WeatherResponseV2``, `Phase 2: Foundational Data Layer`, `Endpoints`, `API/main.py`, `get_weather_v2`?__
-  _High betweenness centrality (0.080) - this node is a cross-community bridge._
+  _High betweenness centrality (0.085) - this node is a cross-community bridge._
 - __Are the 13 inferred relationships involving `WeatherRequest` (e.g. with `2026-08-23 — DB writes, health check, Dockerization for`API/`` and `2026-09-12 — PyPI packaging fix, lazy DB engine init & automated releases`) actually correct?__
   _`WeatherRequest` has 13 INFERRED edges - model-reasoned connections that need verification._
 - __What connects `github.com/Weatherender-foundation/Weatherender`, `weatherender` to the rest of the system?__
   _2 weakly-connected nodes found - possible documentation gaps or missing edges._
 - __Should `patch` be split into smaller, more focused modules?__
-  _Cohesion score 0.06603346901854365 - nodes in this community are weakly interconnected._
-- __Why does `Changelog` connect `Changelog` to `WeatherRequest`, `AsyncCacheService`, `TestCLI`, `WeatherResponseV2`, `get_apispec`, `README.md`, `app.py`, `conftest.py`, `CLI/main.py`, `TestApiRoutes`?__
-  _High betweenness centrality (0.063) - this node is a cross-community bridge._
+  _Cohesion score 0.0649692712906058 - nodes in this community are weakly interconnected._
+- __Why does `Changelog` connect `Changelog` to `patch`, `WeatherRequest`, `AsyncCacheService`, `TestCLI`, `WeatherResponseV2`, `Weatherender`, `README.md`, `app.py`, `conftest.py`, `CLI/main.py`, `AsyncSessionLocal`, `TestApiRoutes`?__
+  _High betweenness centrality (0.067) - this node is a cross-community bridge._
 - __Are the 13 inferred relationships involving `Config` (e.g. with `AsyncCacheService` and `get_engine()`) actually correct?__
   _`Config` has 13 INFERRED edges - model-reasoned connections that need verification._
 - __Should `WeatherRequest` be split into smaller, more focused modules?__
-  _Cohesion score 0.05450733752620545 - nodes in this community are weakly interconnected._
+  _Cohesion score 0.05858585858585859 - nodes in this community are weakly interconnected._

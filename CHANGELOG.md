@@ -2,8 +2,9 @@
 
 All notable changes to **Weatherender** (formerly *Weather*), organized by date and grouped by theme. Reconstructed directly from `git log`.
 
-## 2026-12-31 — Accessibility documentation
+## 2026-12-31 — Go API v3 setup and project documentation
 
+- Add a Gin badge to the README technology stack.
 - Add a project-specific `ACCESSIBILITY.md` covering the web interface, CLI,
   API documentation, testing, reporting, and contribution guidance.
 - Link the accessibility policy from `README.md` and `SUPPORT.md`.
@@ -13,9 +14,6 @@ All notable changes to **Weatherender** (formerly *Weather*), organized by date 
 - Add table-driven tests for defaults, environment overrides, and invalid input.
 - Add root `context.md` with the Go API v3 workflow, current state, decisions,
   and next steps.
-
-## 2026-12-31 — Go coding standards
-
 - Add a mandatory Go section to `AGENTS.md` covering package layout, interfaces,
   error handling, concurrency, resource management, code quality, and tests.
 - Add Go verification commands (`gofmt`, `go vet`, `go test -race`) to the
