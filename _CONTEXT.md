@@ -1,6 +1,6 @@
 # Project Context: Weatherender Go API v3
 
-Updated: 2026-12-31
+Updated: 2027-01-01
 
 Branch: `feature/go-api-v3`
 
@@ -24,16 +24,20 @@ Build API v3 as a Go service with Gin and pgx, inside the existing repository an
 
 ### Completed
 
-- Created the Go module layout for the first step:
-  - `cmd/weatherender-api/main.go` contains only `package main`.
-  - `internal/app/app.go` is empty.
-  - `internal/httpapi/router.go` is empty.
+- Created the Go module layout:
+  - `cmd/weatherender-api/main.go` keeps `main` thin, creates the signal context, calls `run(ctx) error`, logs returned errors once, and exits with code `1` on failure.
+  - `internal/app/app.go` implements `Run(ctx context.Context) error` with config loading, JSON `slog` logging, Gin mode selection, HTTP server timeouts, `net.ListenConfig` binding, and graceful shutdown.
+  - `internal/httpapi/router.go` builds a `gin.New()` router with `GET /healthz` returning `{"status":"ok"}`.
 - Implemented `internal/config/config.go` with environment loading, defaults, and validation.
 - Added table-driven tests in `internal/config/config_test.go`.
+- Added `internal/httpapi/router_test.go` covering `/healthz` and unknown routes.
+- Added `internal/app/app_integration_test.go` with `//go:build integration` tests for startup, health checks, shutdown, and busy-port errors.
 - Updated `.env.example` with all HTTP timeout variables.
-- Added a `2026-12-31` changelog entry in `CHANGELOG.md`.
-- Installed Gin (`github.com/gin-gonic/gin v1.13.0`) in `go.mod` and `go.sum`.
 - Removed the old placeholder `cmd/main.go` (`package cmd`, no entry point).
+- Ran `go mod tidy`; Gin is a direct dependency in `go.mod` and `go.sum`.
+- Added the `Go API` job to `.github/workflows/ci.yml` with formatting, build, vet, unit tests, integration tests, and golangci-lint. Render deployment depends on both `build` and `go`.
+- Updated `README.md`, `docs/`, `CONTRIBUTING.md`, `THIRD-PARTY.md`, `SECURITY.md`, `AGENTS.md`, `ANTITRUST.md`, and `.github/PULL_REQUEST_TEMPLATE.md` for Go API v3, port `8003`, Go checks, and Go dependencies.
+- Added a `2027-01-01` changelog entry in `CHANGELOG.md`.
 
 ### Configuration contract
 
@@ -63,7 +67,7 @@ Timeout purposes:
 - `positiveDuration` handles empty values, parsing, positive-duration validation, and error context for all timeout variables.
 - `loadHTTPConfig` uses a local slice of `{env, fallback, target *time.Duration}` entries to fill all timeout fields. If pointers feel unclear, this loop can be expanded into explicit blocks without changing behavior.
 - Errors wrap parser failures with `%w` and name the failing variable.
-- Gin imports are still marked indirect in `go.mod` because no code imports Gin yet. Do not run `go mod tidy` until `router.go` imports it, otherwise Gin will be removed.
+- Gin is imported by `internal/httpapi` and `internal/app`, so it stays a direct dependency after `go mod tidy`.
 
 ### `.env` handling
 
@@ -71,61 +75,44 @@ Go does not load `.env` files automatically. `os.Getenv` only sees the process e
 
 ### Current checks
 
-- `gofmt -w internal/config` is clean.
-- `go vet ./internal/config/...` passes.
-- `go test -race -count=1 ./internal/config/...` passes: defaults, full env overrides, case/whitespace handling for `LOG_LEVEL`, invalid durations (`10`, `0s`, `-1s`) for every timeout variable, and unknown log levels.
-- `golangci-lint run ./internal/config/...` reports `0 issues`.
+- `gofmt -l cmd internal` is clean.
+- `go build ./...` passes.
+- `go vet ./...` passes.
+- `golangci-lint run ./...` reports `0 issues`.
+- `go test -race -count=1 ./...` passes; unit coverage is `100.0%` for `internal/config` and `internal/httpapi`.
+- `go test -race -count=1 -tags=integration ./...` passes; `internal/app` integration coverage is `73.7%`.
 - `markdownlint-cli2` is not installed in the environment.
-- Full `go test ./...` does not pass yet because `internal/app/app.go` and `internal/httpapi/router.go` are empty.
+- Manual `go run ./cmd/weatherender-api` serves `/healthz` on port `8003`; `Ctrl-C` triggers the graceful shutdown log and exit code `0`.
 
-## Next step: finish Step 1
+## Next step: Step 2 — error model and middleware
 
-### `internal/httpapi/router.go`
+Goal: establish one request lifecycle and error contract before adding business endpoints.
 
-- Create a router with `gin.New()`, not `gin.Default()`.
-- Register `GET /healthz` returning status `200`, `Content-Type: application/json`, body `{"status":"ok"}`.
-- Keep the handler and response struct unexported.
-- Add `router_test.go` in `package httpapi_test` using `httptest.NewRequest`, `httptest.NewRecorder`, and `router.ServeHTTP`. Test `/healthz` and an unknown route (`404`). No real network or port binding in unit tests.
-- Set Gin to test mode inside tests, not in production code.
+- Define the JSON error envelope and status mapping used by handlers and middleware.
+- Add Gin middleware for request ID generation and propagation, structured access logging through `slog`, panic recovery returning the JSON error envelope, and explicit handling of unknown routes.
+- Add an operational `GET /readyz` endpoint at the root alongside `/healthz`.
+- Add unit tests in `internal/httpapi` and extend the `//go:build integration` tests where the full server lifecycle matters.
+- Keep middleware unexported unless another package needs it.
 
-### `internal/app/app.go`
+Acceptance:
 
-- Implement `Run(ctx context.Context) error`.
-- Load config, build a JSON `slog.Logger` at the configured level, set Gin mode (`debug` when log level is debug, otherwise `release`), build the router, and construct `http.Server` with all timeouts.
-- Open the listener with `net.Listen` before starting `Serve` so bind errors return immediately.
-- Run `Serve` in one goroutine owned by `Run`; send its result to a buffered channel.
-- Wait for either the serve error or `ctx.Done()`.
-- On cancellation, call `Shutdown` with a separate context and the configured shutdown timeout; call `Close` if shutdown fails.
-- Wait for the serve goroutine. Treat `http.ErrServerClosed` as success after a normal shutdown.
-- Log start, shutdown start, and successful stop. Return errors instead of logging and returning the same error.
+- `gofmt`, `go vet ./...`, `go test -race ./...`, integration tests, and `golangci-lint run ./...` pass.
+- Update `_CONTEXT.md` and `CHANGELOG.md` after Step 2 is complete.
 
-### `cmd/weatherender-api/main.go`
+## Roadmap after Step 2
 
-- Create a context with `signal.NotifyContext` for `os.Interrupt` and `syscall.SIGTERM`.
-- Keep `main` thin: call `run(ctx) error`, which calls `app.Run(ctx)`.
-- Log a returned error once and exit with code `1`. Use `os.Exit` only in `main`.
-
-### Acceptance for Step 1
-
-- `gofmt`, `go vet ./...`, `go test -race ./...`, and `golangci-lint run ./...` pass.
-- `go run ./cmd/weatherender-api` serves `/healthz` on port `8003`.
-- `Ctrl-C` triggers a logged graceful shutdown and exit code `0`.
-- Update `context.md` after Step 1 is complete.
-
-## Roadmap after Step 1
-
-1. Error model and middleware: JSON error envelope, custom recovery, request ID, access log, `/readyz`.
-2. API contract: `api/openapi/v3.yaml`, `/api/v3/weather` stub, DTOs, status mapping.
-3. Domain: `weather`, `snow` with golden tests against the Python implementation, `geolocation` fallback chain, WeatherAPI client.
-4. Redis cache and rate limiting.
-5. pgx pool, request history, and migrations.
-6. Integration tests and delivery: Docker, Compose service on `8003`, CI job, docs.
+1. API contract: `api/openapi/v3.yaml`, `/api/v3/weather` stub, DTOs, status mapping.
+2. Domain: `weather`, `snow` with golden tests against the Python implementation, `geolocation` fallback chain, WeatherAPI client.
+3. Redis cache and rate limiting.
+4. pgx pool, request history, and migrations.
+5. Integration tests and delivery: Docker, Compose service on `8003`, and remaining delivery docs. The Go CI job is in place.
 
 ## Decisions
 
 - Keep the Go module at the repository root. Go code lives in `cmd/` and `internal/`; Python code under `src/weatherender/` stays untouched.
 - Unit tests live next to code as `*_test.go` with `package <name>_test`. Do not use a Python-style `tests/` directory for Go unit tests.
-- Integration tests will use `//go:build integration`: adapter tests next to adapter packages, end-to-end tests in a separate Go-only `integration/` package. Do not mix them with Python tests in root `tests/`.
+- Integration tests use `//go:build integration`: adapter tests next to adapter packages, end-to-end tests in a separate Go-only `integration/` package. Do not mix them with Python tests in root `tests/`.
+- Operational endpoints such as `/healthz` and `/readyz` live at the root. Business API endpoints will live under `/api/v3`.
 - Use Gin for HTTP and pgx v5 for PostgreSQL. Prefer the standard library elsewhere.
 - Keep configuration explicit: defaults in code, env overrides, validation at startup, errors returned to `main`.
 - Keep `GO_REST_PORT` as the address variable to match the existing `.env.example`.
@@ -144,3 +131,4 @@ Go does not load `.env` files automatically. `os.Getenv` only sees the process e
 ## Session log
 
 - 2026-12-31: Started Step 1. Created the Go layout, installed Gin, implemented and tested `internal/config`, updated `.env.example` and `CHANGELOG.md`, reviewed config tests, and saved this context.
+- 2027-01-01: Completed Step 1. Added the router, `/healthz`, application lifecycle, thin entry point, unit and integration tests, direct Gin dependency, Go CI job, documentation updates, and changelog entry. Verified formatting, build, vet, unit and integration tests, coverage, golangci-lint, and local `/healthz` behavior.

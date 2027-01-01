@@ -4,7 +4,7 @@
 
 ### `docker compose up` fails / containers exit immediately
 
-- Check that ports 5001, 8001, 5432, 6379, 5433 are free.
+- Check that ports 5001, 8001, 8003, 5432, 6379, 5433 are free.
 - Make sure `.env` exists and contains at least `WEATHER_API_KEY` and `SECRET_KEY`.
 - Run `docker compose logs` to see the exact error.
 
@@ -34,6 +34,29 @@ The app continues to work (graceful fallback). To fix Redis:
 
 ```bash
 docker compose up -d cache
+```
+
+### Go API v3 exits with `listen :8003: address already in use`
+
+Something else is bound to port `8003`. Stop it or choose another port:
+
+```bash
+GO_REST_PORT=:8004 go run ./cmd/weatherender-api
+curl http://localhost:8004/healthz
+```
+
+### Go API v3 `/healthz` fails or returns 404
+
+- Start the service with `go run ./cmd/weatherender-api`.
+- The endpoint is `GET /healthz` at the root, not `/api/v3/healthz`. It is currently the only Go API v3 endpoint.
+- Go does not read `.env` automatically. Export `GO_REST_PORT`, `LOG_LEVEL`, and any `HTTP_*` timeout overrides in the shell or set them in the IDE run configuration.
+
+### Go integration tests do not run
+
+`internal/app/app_integration_test.go` is hidden behind the `integration` build tag. Run it explicitly:
+
+```bash
+go test -race -count=1 -tags=integration ./...
 ```
 
 ---

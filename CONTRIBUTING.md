@@ -19,6 +19,8 @@ Below you'll find everything you need to know to become a contributor.
 Make sure you have the following installed locally:
 
 - [Docker](https://www.docker.com/) and Docker Compose
+- [Go 1.27+](https://go.dev/doc/install) for Go API v3 changes
+- [golangci-lint v2](https://golangci-lint.run/) for Go linting
 - Git
 
 ## Local setup
@@ -30,10 +32,26 @@ Follow the [Quick Start (Docker)](README.md#quick-start-docker) section in the R
 3. Start the stack
 4. Open the app locally
 
+For Go API v3 work, run the service without Docker or Python services:
+
+```bash
+go run ./cmd/weatherender-api
+curl http://localhost:8003/healthz
+```
+
 ## Running tests
 
-Tests require a dedicated test database and container.
+Python tests require a dedicated test database and container.
 See the [Running Tests](README.md#running-tests) section in the README for setup instructions.
+
+Go tests need no external services:
+
+```bash
+go test -race -count=1 ./...
+go test -race -count=1 -tags=integration ./...
+go vet ./...
+golangci-lint run ./...
+```
 
 ## Commit conventions
 
@@ -52,7 +70,7 @@ This project follows [Conventional Commits](https://www.conventionalcommits.org/
 
 ## Before submitting a PR
 
-- [ ] All tests pass locally (`pytest -v`)
+- [ ] All tests pass locally (`pytest -v`; for Go changes: unit tests, integration tests, and `golangci-lint`)
 - [ ] New functionality is covered by tests
 - [ ] CI is green
 - [ ] Commit messages follow the conventions above
@@ -63,8 +81,7 @@ Found a bug or have a suggestion? Please open a [GitHub Issue](https://github.co
 
 ## Code style
 
-This project uses pre-commit hooks (black, ruff, isort) to enforce consistent formatting and linting.
-Install and activate them locally:
+This project uses pre-commit hooks for Ruff, Mypy, Markdownlint, and `golangci-lint`. Install and activate them locally:
 
 ```bash
 pip install pre-commit

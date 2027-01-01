@@ -14,7 +14,7 @@ Brief description of the change and the motivation behind it.
 ## Checklist
 
 - [ ] I have run `git pull origin main` locally to sync with the automated stats bot
-- [ ] Tests pass locally (`pytest -v`)
+- [ ] Tests pass locally (`pytest -v`; for Go changes: `go test -race ./...`, `go test -race -tags=integration ./...`, and `golangci-lint run ./...`)
 - [ ] New functionality is covered by tests
 - [ ] CI is green
 - [ ] Commit messages follow [Conventional Commits](../CONTRIBUTING.md#commit-conventions)

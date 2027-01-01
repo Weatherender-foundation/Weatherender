@@ -2,8 +2,21 @@
 
 All notable changes to **Weatherender** (formerly *Weather*), organized by date and grouped by theme. Reconstructed directly from `git log`.
 
-## 2027-01-01 — Pre-commit cleanup
+## 2027-01-01 — Go API v3 Step 1, CI, and documentation
 
+- Add the Go API v3 HTTP service entry point in `cmd/weatherender-api` with
+  `internal/app`, JSON `slog` logging, configured server timeouts, and graceful
+  shutdown on `SIGINT` and `SIGTERM`.
+- Add `internal/httpapi` with `GET /healthz` returning `{"status":"ok"}` and
+  unit tests for the health route and unknown routes.
+- Add `//go:build integration` tests for server startup, health checks,
+  graceful shutdown, and busy-port errors.
+- Make Gin a direct dependency in `go.mod` and `go.sum`.
+- Add the Go API CI job with formatting, build, vet, unit tests, integration
+  tests, and golangci-lint v2.16.0. Gate Render deployment on both the Go and
+  Python jobs.
+- Update docs for Go API v3: local port `8003`, `/healthz`, Go checks, CI, and
+  Go dependencies. Fix case-sensitive documentation links and changelog paths.
 - Add missing type annotations to the `webapp-testing` skill scripts and examples.
 - Add language tags to bare Markdown fenced code blocks and wrap inline HTML
   placeholders in code spans in skill docs and Android widget specs.

@@ -3,7 +3,7 @@
 ## General
 
 **What is Weatherender?**
-A production-grade weather application with a web UI, CLI, and dual REST API (Flask v1 + FastAPI v2).
+A production-grade weather application with a web UI, CLI, and REST APIs (Flask v1 + FastAPI v2), with a Go API v3 rewrite in development.
 
 **Is it free?**
 Yes. Weatherender is available under the [GNU Affero General Public License v3.0](../LICENSE),
@@ -39,6 +39,7 @@ Yes, a free key from [weatherapi.com](https://www.weatherapi.com/) (`WEATHER_API
 | :--- | :--- |
 | Flask only | 5001 |
 | FastAPI + Flask | 8001 |
+| Go API v3 (in development) | 8003 |
 | PostgreSQL | 5432 |
 | Redis | 6379 |
 | Test PostgreSQL | 5433 |
@@ -47,12 +48,17 @@ Yes, a free key from [weatherapi.com](https://www.weatherapi.com/) (`WEATHER_API
 
 ## API
 
-**Difference between v1 and v2?**
+**Difference between v1, v2, and v3?**
 
 - v1 (`/api/weather`) – synchronous Flask + Marshmallow
 - v2 (`/api/v2/weather`) – asynchronous FastAPI + Pydantic v2 + `httpx`
+- v3 (in development) – Go + Gin service on port `8003`; currently exposes only `GET /healthz`
 
-Both return SSCI data. Production serves both from the same process.
+v1 and v2 return SSCI data, and production serves both from the same process. The Go v3 service runs locally and is not deployed yet; planned weather endpoints will live under `/api/v3`.
+
+**What is Go API v3?**
+
+The Go rewrite of the API. Step 1 provides the Gin server lifecycle, environment-based configuration, JSON `slog` logging, graceful shutdown, and `GET /healthz`. Weather endpoints, Redis, PostgreSQL (`pgx`), and rate limiting are planned for later steps.
 
 **Where are the interactive docs?**
 

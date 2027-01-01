@@ -6,7 +6,7 @@ This document details the high-level architecture, design patterns, component in
 
 ## 1. High-Level Architecture Overview
 
-`Weatherender` is a production-grade, containerized application providing a RESTful web interface (Flask), a command-line interface (CLI), and an asynchronous JSON API v2 (FastAPI). It features external API integrations, multi-level fallback strategies, asynchronous production worker configurations, and real-time observability. In production, the Flask and FastAPI stacks are merged into a single deployed image — see [Component 6.5](#6-infrastructure-observability--cloud-deployment) below.
+`Weatherender` is a production-grade, containerized application providing a RESTful web interface (Flask), a command-line interface (CLI), an asynchronous JSON API v2 (FastAPI), and a Go API v3 service in development (Gin). It features external API integrations, multi-level fallback strategies, asynchronous production worker configurations, and real-time observability. In production, the Flask and FastAPI stacks are merged into a single deployed image; the Go API v3 service is not deployed yet — see [Component 6.5](#6-infrastructure-observability--cloud-deployment) below.
 
 The installable Python package lives under `src/weatherender/` (`pip install weatherender`). The production / GHCR image is `ghcr.io/weatherender-foundation/weatherender-api`.
 
@@ -19,6 +19,7 @@ The installable Python package lives under `src/weatherender/` (`pip install wea
 - **Production Performance:** Flask served via Gunicorn utilizing `gevent` workers, with `psycogreen` patching `psycopg2` for non-blocking PostgreSQL network I/O. The Gunicorn bootstrap config patches SSL in the master before importing application modules; workers apply the remaining gevent patches, and the Flask app only applies the psycopg patch when running in an already-patched gevent worker. The API's WSGI executor threads remain unpatched.
 - **Data Maintenance:** Deterministic periodic DB cleanup via APScheduler, guarded by a lock-file leader-election pattern to avoid duplicate execution across Gunicorn workers.
 - **Single-Image Deployment:** Render (and GHCR) use a single `uvicorn` process from `src/weatherender/API/Dockerfile` that mounts the synchronous Flask app inside the async FastAPI app via `WSGIMiddleware`. Locally Compose still runs two containers: `web` on **5001** (Flask only) and `api` on **8001** (FastAPI + the same Flask app mounted). Production matches the `api` container, not `web`.
+- **Go API v3 Vertical Slice (in progress):** A separate Go module at the repository root provides a Gin server on port **8003**. Step 1 includes environment-based configuration, JSON `slog` logging, graceful shutdown on `SIGINT`/`SIGTERM`, and the `GET /healthz` liveness endpoint. It runs locally only and does not replace the Python stacks.
 
 ---
 
@@ -36,6 +37,8 @@ The installable Python package lives under `src/weatherender/` (`pip install wea
 | **Packaging** | `pyproject.toml` (`weatherender==2.0.1` on PyPI) |
 | **Testing & Performance** | Pytest, `unittest.mock`, Codecov, k6 (load testing) |
 | **Async Stack** | FastAPI, Uvicorn, httpx (async), Pydantic v2, `redis.asyncio`, `asyncpg` |
+| **Go API v3 (in progress)** | Go 1.27, Gin, `net/http`, `log/slog`, `net.ListenConfig` |
+| **Go Quality & Tests** | `go test -race`, `//go:build integration`, `gofmt`, `go vet`, `golangci-lint` v2 |
 
 ---
 
@@ -43,6 +46,12 @@ The installable Python package lives under `src/weatherender/` (`pip install wea
 
 ```text
 Weatherender/
+├── cmd/weatherender-api/
+│   └── main.go                       # thin Go API v3 entrypoint, signal handling
+├── internal/
+│   ├── app/                          # config/logging wiring, HTTP server lifecycle, integration tests
+│   ├── config/                       # environment loading and validation
+│   └── httpapi/                      # Gin router and /healthz handler
 ├── src/weatherender/                 # installable package (PyPI: weatherender)
 │   ├── WEB/                          # Flask web application layer
 │   │   ├── app.py                    # Talisman, rate limiter, Prometheus, /, /health
@@ -76,16 +85,18 @@ Weatherender/
 │   ├── PERFORMANCE.md
 │   ├── DEPLOYMENT.md
 │   ├── API.md
-│   ├── CHANGELOG.md
 │   ├── ARCHITECTURE.md
 │   └── architecture.svg
 ├── alembic/
 ├── src/weatherender/scripts/
 │   └── check_limit.sh
+├── go.mod                            # Go API v3 module
+├── go.sum
 ├── pyproject.toml
+├── CHANGELOG.md
 ├── docker-compose.yml
 └── .github/workflows/
-    ├── ci.yml
+    ├── ci.yml                        # Python tests, Go checks, guarded Render deploy
     └── publish-github.yml            # build & push GHCR image
 ```
 
@@ -141,6 +152,23 @@ weatherender = "weatherender.CLI.main:main"
 Run with `weatherender` after `pip install weatherender`, or `docker compose run --rm cli weatherender`.
 At startup, the CLI prints a stylized ASCII Weatherender banner using the `art` package.
 
+### Go API v3 (`cmd/weatherender-api/`, `internal/`)
+
+- **`cmd/weatherender-api/main.go`:** Thin entrypoint. Creates a context with `signal.NotifyContext` for `os.Interrupt` and `SIGTERM`, calls `run(ctx)` → `app.Run(ctx)`, logs a returned error once, and exits with code `1`. `os.Exit` is only called from `main`.
+- **`internal/app/app.go`:** `Run` loads environment config, builds a JSON `slog` logger at the configured level, sets the Gin mode, constructs the router and `http.Server` with all configured timeouts, binds with `net.ListenConfig` (honoring the run context), serves in one owned goroutine, and performs graceful shutdown with `HTTP_SHUTDOWN_TIMEOUT`. If graceful shutdown fails, it closes the server and joins both errors.
+- **`internal/config/config.go`:** `Load` reads `GO_REST_PORT`, `LOG_LEVEL`, and the five `HTTP_*` timeout variables, applies defaults, and validates input without logging or panicking.
+- **`internal/httpapi/router.go`:** Builds a `gin.New()` router and registers `GET /healthz`, which returns `200`, `application/json`, and `{"status":"ok"}`. Business endpoints will be added under `/api/v3`; `/healthz` stays at the root as an operational endpoint.
+- **Tests:** Unit tests live beside `internal/config` and `internal/httpapi`. `internal/app/app_integration_test.go` uses `//go:build integration` to exercise startup, `/healthz`, graceful shutdown, and busy-port errors over an ephemeral localhost port.
+
+Local run:
+
+```bash
+go run ./cmd/weatherender-api
+curl http://localhost:8003/healthz
+```
+
+The Go service reads process environment variables and does not load `.env` files automatically. It runs separately from Docker Compose and is not deployed to production yet.
+
 ### Data & Caching Engine (`models.py`, `cache.py`, `alembic/`)
 
 - **`models.py`:** Defines database tables (request history records) managed via SQLAlchemy, with `pool_size=10, max_overflow=20` configured on the engine (raised from SQLAlchemy's defaults during load testing — see [`PERFORMANCE.md`](PERFORMANCE.md)).
@@ -152,7 +180,7 @@ At startup, the CLI prints a stylized ASCII Weatherender banner using the `art` 
 
 ## 5. System Execution & Data Flow
 
-There are two distinct request paths that write different amounts of data — this distinction matters when interpreting load-test results (see [`PERFORMANCE.md`](PERFORMANCE.md)):
+The Python stacks have two distinct request paths that write different amounts of data — this distinction matters when interpreting load-test results (see [`PERFORMANCE.md`](PERFORMANCE.md)):
 
 ### Web UI (`/`) — writes a request record on every call
 
@@ -241,6 +269,20 @@ Client (async API consumer)
 [ Return JSON ]
 ```
 
+### Go API v3 health check (`/healthz`)
+
+```text
+Client
+│
+▼
+[ Gin router: internal/httpapi ]
+│
+▼
+[ healthz handler ] ──► [ 200 application/json {"status":"ok"} ]
+```
+
+The Go health check does not call the database, Redis, or WeatherAPI. Weather request flows for `/api/v3` are planned for later steps.
+
 ---
 
 ## 6. Infrastructure, Observability & Cloud Deployment
@@ -255,7 +297,8 @@ Client (async API consumer)
    - `/health`: Readiness check verifying database connectivity, used by Docker Compose's `service_healthy` condition.
    - Structured JSON logging facilitates monitoring and diagnostic ingestion.
 4. **Automated CI/CD Pipeline:**
-   - **GitHub Actions** (`ci.yml`) enforces code quality checks (Ruff, Mypy) and executes the full `pytest` suite before triggering deploy webhooks to production.
+   - **GitHub Actions** (`ci.yml`) runs two validation jobs. The `build` job enforces Ruff, Mypy, and the full `pytest` suite inside Docker Compose. The `go` job runs `gofmt`, `go build`, `go vet`, race-enabled unit tests, integration tests with `-tags=integration`, and `golangci-lint`.
+   - The `deploy` job runs only on pushes to `main`, depends on both `build` and `go`, and then triggers the Render webhook and GitHub deployment status.
    - **`publish-github.yml`** builds `src/weatherender/API/Dockerfile` and pushes `ghcr.io/weatherender-foundation/weatherender-api:{latest,$SHA}` on every push to `main`.
 5. **Single-Image Production Deployment:**
    Render deploys only the image from `src/weatherender/API/Dockerfile` — it mounts `weatherender.WEB.app` internally via `WSGIMiddleware`, so one `uvicorn` process serves both the async v2 API and the full legacy Flask stack (UI, v1 API, `/health`, `/metrics`, `/apidocs`).
@@ -272,4 +315,5 @@ Client (async API consumer)
 | --- | --- | --- | --- |
 | Local Compose `web` | Gunicorn + Flask | HTML UI, sync v1 API, `/health`, `/metrics`, `/apidocs`, `/api/ping` | `5001` |
 | Local Compose `api` | Uvicorn + FastAPI + Flask via `WSGIMiddleware` | Everything on `web` **plus** `/api/v2/*`, `/v2/docs`, `/v2/redoc` | `8001` |
+| Local Go API (`go run ./cmd/weatherender-api`) | Gin + `net/http` | `GET /healthz` only (in development) | `8003` |
 | Production / GHCR | Same as local `api` | Combined stack | Render `$PORT` |

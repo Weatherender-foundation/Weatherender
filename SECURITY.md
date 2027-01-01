@@ -39,4 +39,4 @@ This project enforces several production-level security safeguards:
 - **Header Hardening**: HTTP response headers managed via `flask-talisman` (CSP, HSTS, X-Frame-Options).
 - **Rate Limiting**: Protected against abuse via `Flask-Limiter` on the web route, `/api/weather`, and `/api/apispec.json`, plus `SlowAPI` on `/api/v2/weather`.
 - **Input Validation**: Request payloads sanitized and validated with `Marshmallow` schemas.
-- **Automated CI Scanning**: Code quality and security linter checks (`Ruff`, `Mypy`) enforced via GitHub Actions.
+- **Automated CI Scanning**: Code quality and security linter checks (`Ruff`, `Mypy`, `go vet`, `golangci-lint`) enforced via GitHub Actions.

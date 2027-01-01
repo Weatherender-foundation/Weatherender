@@ -14,6 +14,7 @@ This document describes how **Weatherender** is deployed to production, and how 
 | **Cache** | [Upstash](https://upstash.com/) | Managed Redis, Frankfurt region, TLS-only (`rediss://`) |
 | **Scheduled keep-alive** | External cron-job service | Requests `/api/ping` every 10 minutes to help avoid free-tier spin-down |
 | **Python package** | [PyPI](https://pypi.org/project/weatherender/) | `pip install weatherender` (`2.0.1`) |
+| **Go API v3** | Local only (in development) | Gin service on port `8003`; currently exposes `GET /healthz` |
 
 Live URL: **[weather-7icc.onrender.com](https://weather-7icc.onrender.com)**
 
@@ -69,7 +70,7 @@ If Redis is unreachable, the app catches the error and falls back to fetching fr
 | `FLASK_DEBUG` | `False` |
 | `LOG_LEVEL` | `INFO` |
 
-1. Render auto-deploys on every push to `main`. Deployment is gated by CI — GitHub Actions must pass (Ruff, Mypy, full Pytest suite) before the deploy webhook fires.
+1. Render auto-deploys on every push to `main`. Deployment is gated by CI — GitHub Actions must pass both the Python `build` job (Ruff, Mypy, full Pytest suite) and the `go` job (`gofmt`, build, vet, race tests, integration tests, golangci-lint) before the deploy webhook fires.
 2. After the first deploy, confirm both `/api/v2/health` (async) and `/health` (sync, served through the mounted Flask app) return `{"status": "ok"}`, and that a real weather request against either `/api/v2/weather` or `/api/weather` (proxied via `WSGIMiddleware`) writes a row into Supabase's `weather_requests` table. Also verify that sending more than 25 requests per minute to `/api/v2/weather` correctly triggers an HTTP `429 Too Many Requests` response enforced by `slowapi`.
 
 ### Dynamic port binding
@@ -148,11 +149,21 @@ Local ports (from `.env.example`):
 | --- | --- | --- |
 | Flask `web` | `5001` (`FLASK_PORT`) | Flask only: UI + sync API |
 | Combined `api` | `8001` (`API_PORT`) | FastAPI v2 **and** Flask (same as production) |
+| Go API v3 | `8003` (`GO_REST_PORT`) | Gin server: `/healthz` only (in development) |
 | PostgreSQL | `5432` | — |
 | Redis | `6379` | — |
 | Test PostgreSQL | `5433` | — |
 
 `docker-compose.yml` maps host ports with `${FLASK_PORT}:${FLASK_PORT}` and `${API_PORT}:${API_PORT}`. The Dockerfiles bind Gunicorn/Uvicorn to the same `PORT` value (`5001` / `8001`). These need to agree — if they mismatch, the port mapping and the actual bound port will not line up.
+
+Go API v3 (requires Go 1.27+):
+
+```bash
+go run ./cmd/weatherender-api
+curl http://localhost:8003/healthz
+```
+
+The Go service reads `GO_REST_PORT`, `LOG_LEVEL`, and the five `HTTP_*` timeout variables from the process environment. It does not load `.env` automatically. It is not deployed to Render or packaged into the production Docker image yet.
 
 CLI:
 

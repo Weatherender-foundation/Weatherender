@@ -24,15 +24,18 @@ Status legend:
 - [x] **Production deployment**
   Render + Supabase (PostgreSQL) + Upstash (Redis) + scheduled cron-job keep-alive.
 
+- [x] **Go API v3 foundation**
+  Step 1 of the Go rewrite: Gin server lifecycle, `GET /healthz` on port `8003`, environment-based configuration, JSON `slog` logging, graceful shutdown, unit and integration tests, and a Go CI job.
+
 - [x] **Full test & CI suite**
-  Pytest coverage, Ruff, Mypy, Codecov, k6 load testing, and automated PyPI publishing via Trusted Publishing.
+  Pytest coverage, Ruff, Mypy, Go tests and `golangci-lint`, Codecov, k6 load testing, and automated PyPI publishing via Trusted Publishing.
 
 ---
 
 ## Planned
 
-- [ ] **API/V3 REST API with GIN and PGX**
-  Rewrite the API in Go (Gin framework) with PostgreSQL access via PGX. This will improve performance and reduce memory usage with full testing coverage and CI/CD pipelines.
+- [ ] **API/V3 REST API with GIN and PGX (in progress)**
+  Rewrite the API in Go (Gin framework) with PostgreSQL access via PGX. Step 1 is complete; next are the error model and middleware (`/readyz`, request ID, access log), `/api/v3` weather endpoints, Redis cache, rate limiting, pgx, and deployment.
 
 - [ ] **Dynamic Radar Maps**
   Interactive precipitation radar and weather maps (Leaflet / GIS) to visualize snow and rain fronts for ski resorts.
@@ -53,4 +56,4 @@ Status legend:
 
 ---
 
-Last updated: September 2026
+Last updated: January 2027

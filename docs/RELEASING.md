@@ -14,12 +14,12 @@
    Edit `pyproject.toml` → `version = "X.Y.Z"`.
 
 2. **Update changelog**
-   Add a new section at the top of `docs/CHANGELOG.md` with the date and notable changes.
+   Add a new section at the top of `CHANGELOG.md` with the date and notable changes.
 
 3. **Commit**
 
    ```bash
-   git add pyproject.toml docs/CHANGELOG.md
+   git add pyproject.toml CHANGELOG.md
    git commit -m "chore: release vX.Y.Z"
    git push origin main
    ```

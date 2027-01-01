@@ -2,7 +2,7 @@
 
 # Weatherender
 
-Production-grade weather application with a Flask web interface, a CLI tool, and a high-performance async FastAPI v2 API, built as a portfolio project demonstrating real-world engineering practices, has been developed by Alexey Lyapin.
+Production-grade weather application with a Flask web interface, a CLI tool, an async FastAPI v2 API, and a Go API v3 service in progress, built as a portfolio project demonstrating real-world engineering practices, has been developed by Alexey Lyapin.
 
 [![CI](https://github.com/Weatherender-foundation/Weatherender/actions/workflows/ci.yml/badge.svg)](https://github.com/Weatherender-foundation/Weatherender/actions)
 [![OpenSSF-Best-Practices](https://www.bestpractices.dev/projects/14676/badge)](https://www.bestpractices.dev/projects/14676)
@@ -49,6 +49,7 @@ Stack in production: Render (app) + Supabase (PostgreSQL) + Upstash (Redis).
 - [Install](#install)
 - [Features](#features)
 - [Quick Start (Docker)](#quick-start-docker)
+- [Go API v3 (Local)](#go-api-v3-local)
 - [Running the CLI](#running-the-cli)
 - [API](#api)
 - [Performance \& Caching Strategy](#performance--caching-strategy)
@@ -105,6 +106,7 @@ For the full local stack (web + api + postgres + redis) use Docker Compose below
 - 🔄 CI/CD via GitHub Actions (build, migrate, health check, image publish)
 - 🧪 Automated pytest coverage: unit, mocked service, Flask and FastAPI route, and real PostgreSQL integration tests
 - 🔌 JSON REST API (`/api/weather` and `/api/v2/weather`) with interactive Swagger/OpenAPI docs
+- 🐹 Go API v3 (in progress): Gin server on port `8003` with `GET /healthz`, environment-based config, JSON `slog` logging, and graceful shutdown
 - ⚡️ Redis caching for WeatherAPI responses (TTL-based, graceful fallback on Redis unavailability)
 - 📊 Prometheus metrics endpoint (`/metrics`) for observability
 - ❤️ Readiness health check (`/health`) with Docker/Compose integration
@@ -116,9 +118,10 @@ For the full local stack (web + api + postgres + redis) use Docker Compose below
 ### Tech Stack
 
 - **Backend:** `Python 3.13`, `FastAPI (ASGI core)`, `Flask WSGI via WSGIMiddleware`, `Uvicorn`, `Gunicorn (gevent workers)`, `SQLAlchemy (sync/async)`, `Alembic`, `Marshmallow`, `Pydantic v2`, `Flask-Limiter`, `SlowAPI`, `Tenacity`
+- **Go API v3 (in progress):** `Go 1.27`, `Gin`, `net/http`, `log/slog`
 - **Database:** `PostgreSQL`
 - **Infrastructure & DevOps:** `Docker`, `Docker Compose`, `GitHub Actions (CI/CD)`, `APScheduler (for db clear)`
-- **Testing & Quality:** `Pytest`, `unittest.mock`, `Codecov`, `k6 (smoke, load, stress, spike)`
+- **Testing & Quality:** `Pytest`, `unittest.mock`, `Codecov`, `k6 (smoke, load, stress, spike)`, `go test -race`, `golangci-lint`
 - **API & Docs:** `FastAPI Auto Docs (Swagger/ReDoc)`, `apispec`, `flask-swagger-ui (OpenAPI 3.0)`
 - **Observability:** `prometheus-flask-exporter`, `structured JSON logging`
 - **Security:** `flask-talisman`
@@ -165,6 +168,25 @@ Local ports (from `.env.example`):
 | Redis | `6379` | — |
 | Test PostgreSQL | `5433` | — |
 
+## Go API v3 (Local)
+
+The Go API v3 service is in development. Step 1 exposes `GET /healthz` on port `8003`; weather endpoints are still served by the Python v1/v2 stack.
+
+Requires Go 1.27+.
+
+```bash
+go run ./cmd/weatherender-api
+curl http://localhost:8003/healthz
+```
+
+Response:
+
+```json
+{"status":"ok"}
+```
+
+The service reads `GO_REST_PORT` (default `:8003`), `LOG_LEVEL`, and the five `HTTP_*` timeout variables listed in `.env.example`. Go does not load `.env` files automatically; export the variables in your shell or configure them in your IDE before running.
+
 ## Running the CLI
 
 The CLI displays a stylized ASCII Weatherender banner once when it starts, then prompts you to enter a city for the forecast.
@@ -198,9 +220,12 @@ The app exposes a JSON REST API alongside the web UI.
 | `/health` | GET | Readiness check (verifies DB connectivity) |
 | `/metrics` | GET | Prometheus metrics |
 | `/api/ping` | GET | Ping endpoint for uptime monitors (no DB connection) |
+| `/healthz` | GET | Liveness check for the Go API v3 process (`:8003`, no DB connection) |
 | `/apidocs` | GET | Interactive Swagger/OpenAPI documentation (v1) |
 
 > `/api/weather` and `/api/v2/weather` responses are cached in Redis for 5 minutes (configurable via `REDIS_TTL`). If Redis is unavailable, the app falls back to fetching fresh data from WeatherAPI directly.
+>
+> `/healthz` is served by the Go API v3 process on `:8003`. The Go service does not have weather endpoints yet.
 
 Full reference: [`docs/API.md`](docs/API.md).
 
@@ -274,9 +299,9 @@ k6 run load_tests/spike.js
 | [Authors](AUTHORS.md) | Project authors and attribution |
 | [Support](SUPPORT.md) | How to get help |
 | [Governance](GOVERNANCE.md) | Decision-making process |
-| [Antitrust Policy](antitrust.md) | Rules for competition-sensitive discussions |
-| [Third-Party Notices](third-party.md) | Direct dependencies and external services |
-| [Adopters](adopters.md) | Public adoption and integration listings |
+| [Antitrust Policy](ANTITRUST.md) | Rules for competition-sensitive discussions |
+| [Third-Party Notices](THIRD-PARTY.md) | Direct dependencies and external services |
+| [Adopters](ADOPTERS.md) | Public adoption and integration listings |
 | [Trademark Policy](TRADEMARKS.md) | Rules for project names and branding |
 | [Citation](CITATION.cff) | How to cite Weatherender |
 
@@ -297,6 +322,19 @@ docker compose run --rm --user "$(id -u):$(id -g)" -v "$PWD":/app cli pytest tes
 ```
 
 Note: `test_cache.py` mocks the Redis client directly and does not require a running Redis instance.
+
+### Go API tests
+
+The Go tests need no PostgreSQL or Redis containers:
+
+```bash
+go test -race -count=1 ./...
+go test -race -count=1 -tags=integration ./...
+go vet ./...
+golangci-lint run ./...
+```
+
+`internal/config` and `internal/httpapi` hold unit tests. `internal/app/app_integration_test.go` uses the `integration` build tag and binds an ephemeral localhost port to exercise the full server lifecycle. Pass `-tags=integration` when running those tests or when configuring gopls for VS Code.
 
 ## Repository Map with Graphify
 
@@ -339,14 +377,14 @@ This repository strictly adheres to professional enterprise software development
 - **True Merging:** The project utilizes explicit merge commits via the `--no-ff` (no fast-forward) strategy to preserve a rich, readable, and non-linear history of architectural iterations.
 - **Conventional Commits:** Commit messages are standardized using semantic prefixes (`feat:`, `fix:`, `docs:`, `refactor:`, `tests:`) to provide transparency in project growth and documentation maintenance.
 - **Issue-Driven Post-Mortems:** Real infrastructure incidents and complex bug fixes are documented in the repository's closed Issues as production post-mortems, tracking root cause analysis and technical resolutions.
-- **Automated CI/CD & Safe Deployment:** Completely automated integration via GitHub Actions. The workflow forces strict validation layers (Ruff linting, Mypy type-checking, and full Pytest execution) before triggering a production release. Automated deployment via Render webhooks is strictly gated and will automatically block if any unit test or linting check fails.
+- **Automated CI/CD & Safe Deployment:** Automated integration via GitHub Actions. The Python job runs Ruff, Mypy, and the full Pytest suite inside Docker Compose; the Go job runs `gofmt`, `go build`, `go vet`, race-enabled unit and integration tests, and `golangci-lint`. Render deployment waits for both jobs to pass.
 
 ## Roadmap & Future Enhancements
 
 The next major architectural evolution of **Weatherender** is fully planned:
 
-- [ ] **API/V3 REST API with GIN and PGX**
-  Rewrite the API in Go (Gin framework) with PostgreSQL access via PGX. This will improve performance and reduce memory usage with full testing coverage and CI/CD pipelines.
+- [ ] **API/V3 REST API with GIN and PGX (in progress)**
+  Rewrite the API in Go (Gin framework) with PostgreSQL access via PGX. Step 1 is complete: Gin server lifecycle, `/healthz`, environment config, tests, and CI. Weather endpoints, Redis, PostgreSQL, rate limiting, and deployment are next.
 - [ ] **Dynamic Radar Maps:** Integrate interactive precipitation radar and dynamic weather maps using GIS/Leaflet tools to visualize snow and rain fronts
 - [x] **Asynchronous API v2 (FastAPI Integration):** High-performance `api/v2` microservice using **FastAPI** (`asyncio`, `asyncpg`, `httpx`, `Pydantic v2`) mounted alongside Flask via `WSGIMiddleware`
 - [x] **Python package & GHCR image:** Installable `weatherender` on PyPI and published API image on GitHub Container Registry
@@ -356,7 +394,16 @@ See full roadmap [ROADMAP](docs/ROADMAP.md)
 
 ## Project Structure & Architecture
 
-The installable package lives under `src/weatherender/`:
+The Go API v3 module lives at the repository root:
+
+```text
+cmd/weatherender-api/   # thin entrypoint and signal handling
+internal/app/           # HTTP server lifecycle and graceful shutdown
+internal/config/        # environment config and validation
+internal/httpapi/       # Gin router and handlers
+```
+
+The installable Python package lives under `src/weatherender/`:
 
 ```text
 src/weatherender/
@@ -371,7 +418,7 @@ src/weatherender/
 └── snow.py
 ```
 
-Locally, Compose runs `web` (port **5001**, Flask only) and `api` (port **8001**, FastAPI + Flask via `WSGIMiddleware`) as separate containers. Production and GHCR use only the API image, so one uvicorn process serves both stacks — the same shape as local `:8001`.
+Locally, Compose runs `web` (port **5001**, Flask only) and `api` (port **8001**, FastAPI + Flask via `WSGIMiddleware`) as separate containers. Production and GHCR use only the API image, so one uvicorn process serves both stacks — the same shape as local `:8001`. The Go API v3 runs separately with `go run ./cmd/weatherender-api` on port **8003** and does not replace the Compose services yet.
 
 Full breakdown, component responsibilities, and request/data flow diagrams: [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md).
 

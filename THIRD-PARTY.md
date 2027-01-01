@@ -1,6 +1,6 @@
 # Third-Party Software and Services
 
-Weatherender depends on third-party software and services. This document identifies the direct Python dependencies declared in [`requirements.txt`](requirements.txt) and the external services referenced by the application. Each third party remains responsible for its own software, content, terms, trademarks, and service availability.
+Weatherender depends on third-party software and services. This document identifies the direct Python dependencies declared in [`requirements.txt`](requirements.txt), the direct Go dependencies declared in [`go.mod`](go.mod), and the external services referenced by the application. Each third party remains responsible for its own software, content, terms, trademarks, and service availability.
 
 This notice is informational and does not replace the license or notices distributed by any dependency. Before redistributing Weatherender, verify the license and notice files for the exact versions installed, including transitive dependencies.
 
@@ -30,6 +30,14 @@ The versions below are the direct pins currently declared in `requirements.txt`.
 
 The dependency list includes both runtime and development/build tools. Some packages bring additional transitive dependencies that are not enumerated here.
 
+## Direct Go dependencies
+
+The Go API v3 module currently requires one direct dependency. Transitive dependencies are recorded in `go.sum`.
+
+| Component | Version | License reference |
+|---|---:|---|
+| [Gin](https://github.com/gin-gonic/gin) | `v1.13.0` | [MIT License](https://github.com/gin-gonic/gin/blob/master/LICENSE) |
+
 ## External services and data sources
 
 Weatherender can communicate with the following third-party services, depending on deployment configuration:
@@ -52,7 +60,7 @@ Weatherender does not grant permission to use any third-party trademarks or serv
 
 When adding or removing a direct dependency or external integration:
 
-1. Update `requirements.txt` or the relevant deployment configuration.
+1. Update `requirements.txt`, `go.mod`, or the relevant deployment configuration.
 2. Check the new component's license and notice requirements.
 3. Update this file with the exact pinned version and purpose.
 4. Run the project's normal tests and CI checks before merging.

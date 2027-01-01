@@ -33,6 +33,6 @@ The lead maintainer may close, edit, or remove a discussion, issue, pull request
 
 ## Licensing and independence
 
-The Weatherender license grants only the rights stated in [LICENSE](LICENSE). A contribution, integration, or mention in [adopters.md](adopters.md) does not create a partnership, exclusivity arrangement, reseller relationship, or agreement about prices or markets.
+The Weatherender license grants only the rights stated in [LICENSE](LICENSE). A contribution, integration, or mention in [ADOPTERS.md](ADOPTERS.md) does not create a partnership, exclusivity arrangement, reseller relationship, or agreement about prices or markets.
 
 Nothing in this policy is legal advice. Participants are responsible for obtaining advice about the laws that apply to their own conduct. When in doubt, stop the discussion and seek qualified legal advice.
