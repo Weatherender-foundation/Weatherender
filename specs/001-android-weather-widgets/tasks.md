@@ -33,7 +33,7 @@
 
 - [x] T011 [P] Create `data/api/WeatherApiDto.kt` — all `@Serializable` DTOs matching `WeatherResponseV2` (LocationDto, ConditionDto, CurrentDto, DayDto, HourDto, ForecastDayDto, ForecastDto, SnowStateDto, SnowForecastDto, AttributionDto, WeatherResponseDto)
 - [x] T012 [P] Create `data/api/ApiClient.kt` — OkHttpClient singleton, `fetchWeather(city: String): Result<WeatherResponseDto>`, base URL from `BuildConfig.API_BASE_URL`, kotlinx-serialization parsing
-- [x] T013 [P] Create `data/config/Preferences.kt` — DataStore Preferences: `WidgetPreferences` (city_<appWidgetId>), `AppPreferences` (app_city, app_unit_metric, timestamps)
+- [x] T013 [P] Create `data/config/Preferences.kt` — DataStore Preferences: `WidgetPreferences` (`city_<appWidgetId>`), `AppPreferences` (app_city, app_unit_metric, timestamps)
 - [x] T014 [P] Create `data/cache/JsonFileCache.kt` — `saveRawResponse(city, json)`, `loadRawResponse(city)`, `getLastModified(city)` using `context.cacheDir`
 - [x] T015 Create `data/repository/WeatherRepository.kt` — `getWeather(city, forceRefresh)`: cache check → API call → cache write → parse; returns `Result<WeatherResponseDto>`
 - [x] T016 Create `data/worker/WeatherRefreshWorker.kt` — CoroutineWorker, input (city, appWidgetId?, isManual), calls repository, updates Glance widgets on success
@@ -140,7 +140,7 @@
 
 ## Task Dependency Graph (Critical Path)
 
-```
+```text
 T001-T010 (Setup)
     ↓
 T011-T017 (Data Layer) ← parallel within phase

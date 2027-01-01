@@ -220,7 +220,7 @@ Never let the second caller through because the first "seems stuck". A stalled a
 
 ### Resource Design
 
-```
+```text
 GET    /api/tasks              → List tasks (with query params for filtering)
 POST   /api/tasks              → Create a task
 GET    /api/tasks/:id          → Get a single task
@@ -255,7 +255,7 @@ GET /api/tasks?page=1&pageSize=20&sortBy=createdAt&sortOrder=desc
 
 Use query parameters for filters:
 
-```
+```text
 GET /api/tasks?status=in_progress&assignee=user123&createdAfter=2025-01-01
 ```
 

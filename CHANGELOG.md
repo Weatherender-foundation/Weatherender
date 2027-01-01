@@ -2,6 +2,15 @@
 
 All notable changes to **Weatherender** (formerly *Weather*), organized by date and grouped by theme. Reconstructed directly from `git log`.
 
+## 2027-01-01 — Pre-commit cleanup
+
+- Add missing type annotations to the `webapp-testing` skill scripts and examples.
+- Add language tags to bare Markdown fenced code blocks and wrap inline HTML
+  placeholders in code spans in skill docs and Android widget specs.
+- Update the golangci-lint pre-commit hook to v2.16.0 for Go 1.27 support.
+- Use `net.ListenConfig` in the Go API server so listener creation honors the
+  run context and satisfies `noctx`.
+
 ## 2026-12-31 — Go API v3 setup and project documentation
 
 - Add a Gin badge to the README technology stack.

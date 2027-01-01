@@ -11,7 +11,7 @@
 
 **Thin Client** — 3-folder package, max 4 nesting levels:
 
-```
+```text
 com.weatherender.widget/
 ├── ui/       # screens, components, effects, theme, widgets (current, forecast, app, theme, config)
 ├── data/     # OkHttp client, DTOs, repository, raw file cache, DataStore preferences, WorkManager worker

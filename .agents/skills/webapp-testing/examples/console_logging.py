@@ -1,3 +1,5 @@
+from typing import Any
+
 from playwright.sync_api import sync_playwright
 
 # Example: Capturing console logs during browser automation
@@ -11,7 +13,7 @@ with sync_playwright() as p:
     page = browser.new_page(viewport={"width": 1920, "height": 1080})
 
     # Set up console log capture
-    def handle_console_message(msg):
+    def handle_console_message(msg: Any) -> None:
         console_logs.append(f"[{msg.type}] {msg.text}")
         print(f"Console: [{msg.type}] {msg.text}")
 

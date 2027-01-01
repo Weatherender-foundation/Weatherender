@@ -258,7 +258,7 @@ This Android app is a **thin client** — the 4th consumer of the existing Weath
 
 **Structure**: Flat 3-folder package (max 4 levels deep, no single-file folders):
 
-```
+```text
 com.weatherender.widget/
 ├── ui/       # screens, components, effects, theme, widgets (current, forecast, app, theme, config)
 ├── data/     # API client (OkHttp), DTOs, repository, raw file cache, preferences (DataStore), worker

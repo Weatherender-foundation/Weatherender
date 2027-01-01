@@ -114,7 +114,7 @@ data class ForecastDto(
 | `date` | String | ✅ "2026-10-19" | |
 | `date_epoch` | Long | ❌ | |
 | `day` | DayDto | ✅ All daily card data | |
-| `hour` | List<HourDto> | ✅ 24h table source | 24 entries per day |
+| `hour` | `List<HourDto>` | ✅ 24h table source | 24 entries per day |
 
 ```kotlin
 @Serializable
