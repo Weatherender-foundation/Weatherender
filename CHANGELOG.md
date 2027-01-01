@@ -17,6 +17,9 @@ All notable changes to **Weatherender** (formerly *Weather*), organized by date 
   Python jobs.
 - Update docs for Go API v3: local port `8003`, `/healthz`, Go checks, CI, and
   Go dependencies. Fix case-sensitive documentation links and changelog paths.
+- Document the full Python-to-Go API v3 parity inventory in `_CONTEXT.md`,
+  including WeatherAPI client behavior, snow rules, cache, rate limiting,
+  request history, background cleanup, scope exclusions, and remaining work.
 - Add missing type annotations to the `webapp-testing` skill scripts and examples.
 - Add language tags to bare Markdown fenced code blocks and wrap inline HTML
   placeholders in code spans in skill docs and Android widget specs.
